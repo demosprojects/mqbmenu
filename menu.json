@@ -395,11 +395,11 @@
   {
     "nombre": "Cepita durazno 1,5cc",
     "descripcion": "Cepita sabor durazno",
-    "precio": 4000,
+    "precio": 4800,
     "categoria": "Sin alcohol",
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771270969/coylziwnodpqoqksk6jr.webp",
     "destacado": false,
-    "disponible": false
+    "disponible": true
   },
   {
     "nombre": "Cepita durazno 300cc",
