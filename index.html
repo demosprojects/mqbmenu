@@ -10,7 +10,7 @@
  <script src="https://cdn.tailwindcss.com"></script>
  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
- <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Plus+Jakarta+Sans:wght@700&family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
  
  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TV9F5PGKSE"></script>
  <script>
@@ -44,6 +44,7 @@
         background-image: radial-gradient(#014926 0.5px, transparent 0.5px);
         background-size: 30px 30px;
         opacity: 0.05;
+        display: none; /* fondo liso: sin puntitos */
     }
     .category-btn.active {
         background-color: #014926 !important;
@@ -576,42 +577,529 @@
         .mqb-sucursal-ribbon span { font-size: 13px; margin: 0 16px; gap: 16px; }
     }
 
+
+    /* ══════════════════════════════════════════════════════════
+       LAYOUT ESTILO APP (mobile y PC):
+       header (marca + buscador) → banners → categorías (sticky)
+       ══════════════════════════════════════════════════════════ */
+    .mqb-brand-row { display:flex; align-items:center; justify-content:center; width:100%; }
+    /* Marca apilada: logo arriba, nombre y frase abajo, todo centrado */
+    .mqb-brand { display:flex; flex-direction:column; align-items:center; text-align:center; gap:7px; }
+    .mqb-logo {
+        display:flex; align-items:center; justify-content:center;
+        width:68px; height:68px; padding:9px; border-radius:50%; background:#fff;
+        border:1px solid rgba(1,73,38,0.10);
+        box-shadow:0 12px 26px -14px rgba(1,73,38,0.45);
+    }
+    .mqb-logo img { width:100%; height:100%; object-fit:contain; display:block; }
+    .mqb-brand-name { font-size:1.4rem; line-height:1; letter-spacing:-0.01em; margin:0; }
+    .mqb-brand-tag {
+        display:flex; align-items:center; gap:10px; margin:0;
+        font-size:8px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#9ca3af;
+    }
+    .mqb-brand-tag::before, .mqb-brand-tag::after { content:""; width:18px; height:1px; background:rgba(1,73,38,0.25); }
+
+    header.mqb-header {
+        position:relative; z-index:40;
+        background:transparent; border-bottom:none; box-shadow:none;
+        will-change:auto !important;
+    }
+
+    /* Buscador (dentro del header, lo mueve app.js) */
+    #search-input {
+        border-radius:999px !important; background:#fff !important;
+        border:1px solid #edf0ee !important; padding-top:14px; padding-bottom:14px;
+        box-shadow:0 8px 22px -14px rgba(1,73,38,0.35);
+    }
+    /* Buscador: borde verde navideño por defecto (sin necesidad de hacer clic) */
+    #search-input { border:2px solid #014926 !important; box-shadow:0 0 0 4px rgba(1,73,38,0.08), 0 8px 22px -14px rgba(1,73,38,0.35) !important; }
+    #search-input:focus { border-color:#014926 !important; }
+    #search-icon { color:#014926 !important; }
+    #search-section .absolute.left-5 { left:20px; }
+    #search-results-count { margin-top:8px; }
+
+    /* Barra de categorías debajo de los banners (se pega arriba al scrollear) */
+    #mqb-cat-bar {
+        display:block; position:sticky; top:0; z-index:45;
+        margin-top:16px; padding:8px 0 6px;
+        background:#fff;
+    }
+    #mqb-cat-bar #category-nav {
+        display:flex !important; flex-wrap:nowrap; align-items:center;
+        gap:6px !important; overflow-x:auto; overflow-y:hidden;
+        width:100%; max-width:80rem; margin:0 auto; padding:2px 16px !important;
+        scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch;
+        scrollbar-width:none;
+    }
+    @media (min-width:640px) { #mqb-cat-bar #category-nav { padding:2px 32px !important; } }
+    #category-nav::-webkit-scrollbar { display:none; }
+
+    #category-nav .category-btn,
+    #category-nav .category-btn.active,
+    #category-nav .promo-btn {
+        flex:0 0 auto; flex-direction:column !important; gap:5px;
+        width:68px; padding:2px 0 !important;
+        background:transparent !important; border:none !important; box-shadow:none !important;
+        border-radius:14px !important; white-space:nowrap !important;
+        color:#6b7280 !important; scroll-snap-align:center;
+        -webkit-tap-highlight-color:transparent;
+    }
+    #category-nav .promo-btn { color:#b45309 !important; }
+    #category-nav .category-btn.active { color:#014926 !important; }
+    #category-nav .promo-btn.active { color:#b45309 !important; }
+    #category-nav .category-btn.mqb-parent-active { color:#014926 !important; }
+    #category-nav .mqb-desktop-icon { display:none; }
+
+    #category-nav .mqb-cat-icon {
+        display:flex; align-items:center; justify-content:center;
+        width:44px; height:44px; border-radius:50%; font-size:17px;
+        background:#f1f5f2; color:#014926;
+        border:1px solid rgba(1,73,38,0.08);
+        transition:background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    #category-nav .mqb-cat-icon svg { width:19px; height:19px; }
+    #category-nav .promo-btn .mqb-cat-icon { background:rgba(245,158,11,0.14); color:#b45309; border-color:rgba(245,158,11,0.25); }
+    #category-nav .category-btn.active .mqb-cat-icon,
+    #category-nav .category-btn.mqb-parent-active .mqb-cat-icon {
+        background:#014926; color:#fff;
+        box-shadow:0 6px 12px -6px rgba(1,73,38,0.6);
+    }
+    #category-nav .promo-btn.active .mqb-cat-icon {
+        background:#f59e0b; color:#fff; border-color:#f59e0b;
+        box-shadow:0 6px 12px -6px rgba(245,158,11,0.7);
+    }
+    /* Íconos con foto */
+    #category-nav .mqb-cat-icon.has-img { background:#fff; padding:0; overflow:hidden; border:1px solid rgba(1,73,38,0.12); }
+    #category-nav .mqb-cat-icon.has-img img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; pointer-events:none; }
+    #category-nav .mqb-cat-icon.has-img.img-contain { padding:6px; }
+    #category-nav .mqb-cat-icon.has-img.img-contain img { object-fit:contain; }
+    #category-nav .category-btn.active .mqb-cat-icon.has-img,
+    #category-nav .category-btn.mqb-parent-active .mqb-cat-icon.has-img {
+        background:#fff; border-color:#014926;
+        box-shadow:0 0 0 2.5px #014926, 0 6px 12px -6px rgba(1,73,38,0.6);
+    }
+    #category-nav .promo-btn.active .mqb-cat-icon.has-img {
+        background:#fff; border-color:#f59e0b;
+        box-shadow:0 0 0 2.5px #f59e0b, 0 6px 12px -6px rgba(245,158,11,0.7);
+    }
+    #category-nav .category-btn:active .mqb-cat-icon { transform:scale(.92); }
+    #category-nav #bebidas-toggle .mqb-cat-label { position:relative; display:inline-block; }
+    #category-nav #bebidas-toggle #bebidas-chevron { position:absolute; left:100%; top:50%; margin:-5px 0 0 3px; line-height:1; }
+    #category-nav .mqb-cat-label { font-size:10px; font-weight:800; line-height:1.15; letter-spacing:0.01em; white-space:normal; text-align:center; }
+
+    /* ── PC: un poco más grande, buscador a la derecha de la marca ── */
+    @media (min-width:768px) {
+        .mqb-header-inner { padding-top:10px !important; padding-bottom:2px !important; justify-content:center !important; }
+        /* Categorías repartidas a lo ancho, alineadas con los banners */
+        #mqb-cat-bar #category-nav { justify-content:space-between; }
+        #category-nav .category-btn,
+        #category-nav .category-btn.active,
+        #category-nav .promo-btn { width:88px; gap:7px; }
+        #category-nav .mqb-cat-icon { width:54px; height:54px; font-size:21px; }
+        #category-nav .mqb-cat-icon svg { width:24px; height:24px; }
+        #category-nav .mqb-cat-icon.has-img.img-contain { padding:7px; }
+        #category-nav .mqb-cat-label { font-size:11px; }
+        #category-nav .category-btn { cursor:pointer; }
+        #category-nav .category-btn:hover .mqb-cat-icon { transform:translateY(-2px); }
+    }
+
+    /* ── Mobile ── */
+    @media (max-width:767px) {
+        .mqb-header-inner { padding:8px 16px 2px !important; gap:10px !important; align-items:stretch !important; }
+        .mqb-logo { width:54px; height:54px; padding:8px; }
+        .mqb-brand { gap:5px; }
+        .mqb-brand-name { font-size:1.4rem; }
+        .mqb-brand-tag { font-size:8px; letter-spacing:0.16em; gap:7px; }
+        .mqb-brand-tag::before, .mqb-brand-tag::after { width:14px; }
+        #search-section { width:100%; }
+
+        .mqb-info-strip { padding:8px 16px 2px !important; background:transparent !important; border-bottom:none !important; }
+        .mqb-info-strip p { font-size:10px !important; justify-content:flex-start !important; opacity:.85; }
+        div.mqb-hero-wrap { margin-top:8px !important; }
+
+        /* Pista de scroll horizontal en las categorías: degradé + flecha en el borde
+           que todavía tiene más contenido (se oculta solo al llegar al final) */
+        #mqb-cat-bar::before, #mqb-cat-bar::after {
+            content:""; position:absolute; top:0; bottom:0; width:46px;
+            pointer-events:none; opacity:0; transition:opacity .2s ease; z-index:2;
+        }
+        #mqb-cat-bar::after {
+            right:0;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23014926' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") no-repeat right 8px top 24px / 16px 16px,
+                linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,.97) 65%);
+        }
+        #mqb-cat-bar::before {
+            left:0;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23014926' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") no-repeat left 8px top 24px / 16px 16px,
+                linear-gradient(to left, rgba(255,255,255,0), rgba(255,255,255,.97) 65%);
+        }
+        #mqb-cat-bar.mqb-can-scroll-right::after { opacity:1; pointer-events:auto; cursor:pointer; }
+        #mqb-cat-bar.mqb-can-scroll-left::before { opacity:1; pointer-events:auto; cursor:pointer; }
+    }
+    @media (max-width:640px) {
+        #mqb-hero-carousel { border-radius:24px; box-shadow:0 14px 30px -16px rgba(2,10,34,0.55); }
+        .mqb-sucursal-card { border-radius:24px; min-height:210px; }
+        .mqb-sucursal-logo { width:34px; height:34px; top:12px; left:14px; padding:4px; }
+        .mqb-sucursal-pin { width:28px; top:10px; right:14px; }
+        .mqb-sucursal-content { padding:54px 18px 44px; }
+        .mqb-sucursal-headline { margin:6px 0 8px; }
+        .mqb-sucursal-headline span { font-size:clamp(28px, 8.5vw, 40px); }
+        .mqb-sucursal-content .mqb-banner-eyebrow { font-size:10px; padding:4px 11px; margin-bottom:6px; }
+        .mqb-sucursal-content .mqb-banner-subtitle { font-size:13px; }
+        .mqb-sucursal-cta-row { margin-top:12px; }
+        .mqb-sucursal-cta-row .mqb-banner-cta { padding:10px 18px; font-size:13px; }
+        .mqb-sucursal-ribbon-wrap { bottom:8px; height:24px; }
+        .mqb-sucursal-ribbon { padding:5px 0; }
+    }
+
+    /* ═══════════ TEMA NAVIDEÑO (body.navidad: 1/dic → 6/ene, o ?navidad=1 / ?navidad=0) ═══════════ */
+    :root { --nv-red:#b3263a; --nv-red-soft:#c8414f; --nv-gold:#d8b45f; --nv-gold-soft:#e3c27a; --nv-green:#014926; }
+    .nv-hat, .nv-holly, .nv-top, .nv-garland-footer, .nv-badge, .nv-swap-on { display:none; }
+    body.navidad .nv-swap-off { display:none; }
+    body.navidad .nv-swap-on { display:inline; }
+
+    /* Guirnalda de pino con bayas, luces cálidas y bolas colgantes */
+    body.navidad .nv-top { display:block; position:relative; z-index:60; pointer-events:none; --tile:140px; --top:17px; }
+    .nv-garland {
+        position:relative; height:37px; width:100%; pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='40' viewBox='0 0 150 40'%3E%3Cpath d='M0 6 Q75 40 150 6' fill='none' stroke='%230a4a2a' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='0.0' y1='6.0' x2='0.2' y2='13.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='0.0' y1='6.0' x2='-3.6' y2='13.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='0.0' y1='6.0' x2='-5.6' y2='9.8' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='0.0' y1='6.0' x2='6.0' y2='1.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='0.0' y1='6.0' x2='3.6' y2='-3.0' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='0.0' y1='6.0' x2='-0.8' y2='-0.6' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='2.5' y1='7.1' x2='2.8' y2='15.1' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='2.5' y1='7.1' x2='-0.5' y2='13.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='2.5' y1='7.1' x2='-3.0' y2='10.9' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='2.5' y1='7.1' x2='10.0' y2='0.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='2.5' y1='7.1' x2='5.5' y2='-0.9' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='2.5' y1='7.1' x2='1.6' y2='0.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='5.0' y1='8.2' x2='5.3' y2='14.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='5.0' y1='8.2' x2='1.7' y2='15.0' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='5.0' y1='8.2' x2='-1.8' y2='13.1' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='5.0' y1='8.2' x2='11.4' y2='2.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='5.0' y1='8.2' x2='7.4' y2='1.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='5.0' y1='8.2' x2='3.8' y2='0.5' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='7.5' y1='9.2' x2='8.0' y2='17.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='7.5' y1='9.2' x2='4.0' y2='16.7' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='7.5' y1='9.2' x2='0.1' y2='14.7' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='7.5' y1='9.2' x2='13.9' y2='3.5' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='7.5' y1='9.2' x2='10.1' y2='1.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='7.5' y1='9.2' x2='6.0' y2='0.1' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='10.0' y1='10.2' x2='10.5' y2='17.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='10.0' y1='10.2' x2='6.6' y2='17.8' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='10.0' y1='10.2' x2='2.8' y2='15.7' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='10.0' y1='10.2' x2='16.3' y2='4.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='10.0' y1='10.2' x2='12.2' y2='3.7' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='10.0' y1='10.2' x2='8.8' y2='3.3' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='12.5' y1='11.2' x2='13.1' y2='18.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='12.5' y1='11.2' x2='9.3' y2='18.5' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='12.5' y1='11.2' x2='5.2' y2='16.8' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='12.5' y1='11.2' x2='18.1' y2='5.9' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='12.5' y1='11.2' x2='15.1' y2='3.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='12.5' y1='11.2' x2='11.2' y2='4.6' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='15.0' y1='12.1' x2='16.0' y2='21.9' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='15.0' y1='12.1' x2='11.5' y2='20.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='15.0' y1='12.1' x2='9.8' y2='16.3' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='15.0' y1='12.1' x2='21.3' y2='6.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='15.0' y1='12.1' x2='17.2' y2='5.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='15.0' y1='12.1' x2='13.1' y2='2.7' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='17.5' y1='13.0' x2='18.3' y2='19.5' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='17.5' y1='13.0' x2='14.6' y2='20.2' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='17.5' y1='13.0' x2='11.1' y2='18.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='17.5' y1='13.0' x2='24.0' y2='6.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='17.5' y1='13.0' x2='20.0' y2='4.3' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='17.5' y1='13.0' x2='15.8' y2='5.3' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='20.0' y1='13.9' x2='20.9' y2='20.6' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='20.0' y1='13.9' x2='17.1' y2='21.2' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='20.0' y1='13.9' x2='12.7' y2='20.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='20.0' y1='13.9' x2='26.6' y2='7.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='20.0' y1='13.9' x2='22.4' y2='5.2' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='20.0' y1='13.9' x2='18.0' y2='5.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='22.5' y1='14.7' x2='23.9' y2='24.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='22.5' y1='14.7' x2='20.1' y2='21.0' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='22.5' y1='14.7' x2='17.0' y2='19.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='22.5' y1='14.7' x2='27.0' y2='9.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='22.5' y1='14.7' x2='24.4' y2='7.5' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='22.5' y1='14.7' x2='20.8' y2='7.9' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='25.0' y1='15.4' x2='26.3' y2='24.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='25.0' y1='15.4' x2='21.7' y2='24.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='25.0' y1='15.4' x2='19.0' y2='20.8' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='25.0' y1='15.4' x2='30.3' y2='9.6' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='25.0' y1='15.4' x2='26.7' y2='8.8' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='25.0' y1='15.4' x2='23.3' y2='8.9' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='27.5' y1='16.2' x2='29.2' y2='26.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='27.5' y1='16.2' x2='25.2' y2='22.9' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='27.5' y1='16.2' x2='21.2' y2='22.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='27.5' y1='16.2' x2='31.8' y2='11.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='27.5' y1='16.2' x2='29.4' y2='8.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='27.5' y1='16.2' x2='25.2' y2='7.8' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='30.0' y1='16.9' x2='31.8' y2='26.3' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='30.0' y1='16.9' x2='27.8' y2='23.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='30.0' y1='16.9' x2='22.8' y2='23.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='30.0' y1='16.9' x2='35.4' y2='10.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='30.0' y1='16.9' x2='32.0' y2='7.6' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='30.0' y1='16.9' x2='27.7' y2='9.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='32.5' y1='17.5' x2='33.8' y2='24.2' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='32.5' y1='17.5' x2='29.8' y2='26.3' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='32.5' y1='17.5' x2='26.6' y2='23.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='32.5' y1='17.5' x2='37.9' y2='11.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='32.5' y1='17.5' x2='34.5' y2='7.9' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='32.5' y1='17.5' x2='30.4' y2='10.8' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='35.0' y1='18.2' x2='36.9' y2='27.1' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='35.0' y1='18.2' x2='32.2' y2='27.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='35.0' y1='18.2' x2='28.7' y2='24.5' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='35.0' y1='18.2' x2='40.3' y2='11.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='35.0' y1='18.2' x2='36.4' y2='10.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='35.0' y1='18.2' x2='32.4' y2='10.2' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='37.5' y1='18.8' x2='39.5' y2='27.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='37.5' y1='18.8' x2='35.0' y2='27.7' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='37.5' y1='18.8' x2='31.2' y2='25.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='37.5' y1='18.8' x2='42.0' y2='13.1' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='37.5' y1='18.8' x2='38.8' y2='11.1' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='37.5' y1='18.8' x2='34.3' y2='9.3' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='40.0' y1='19.3' x2='41.9' y2='27.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='40.0' y1='19.3' x2='37.7' y2='27.9' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='40.0' y1='19.3' x2='34.5' y2='25.2' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='40.0' y1='19.3' x2='46.0' y2='11.5' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='40.0' y1='19.3' x2='41.1' y2='12.6' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='40.0' y1='19.3' x2='37.6' y2='12.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='42.5' y1='19.8' x2='44.4' y2='27.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='42.5' y1='19.8' x2='40.4' y2='28.2' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='42.5' y1='19.8' x2='37.0' y2='25.8' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='42.5' y1='19.8' x2='48.1' y2='12.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='42.5' y1='19.8' x2='43.9' y2='10.5' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='42.5' y1='19.8' x2='39.1' y2='10.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='45.0' y1='20.3' x2='47.2' y2='28.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='45.0' y1='20.3' x2='43.2' y2='28.1' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='45.0' y1='20.3' x2='40.5' y2='25.4' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='45.0' y1='20.3' x2='49.8' y2='13.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='45.0' y1='20.3' x2='46.2' y2='11.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='45.0' y1='20.3' x2='41.4' y2='11.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='47.5' y1='20.7' x2='49.5' y2='27.5' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='47.5' y1='20.7' x2='45.5' y2='29.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='47.5' y1='20.7' x2='41.8' y2='27.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='47.5' y1='20.7' x2='52.6' y2='13.5' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='47.5' y1='20.7' x2='48.3' y2='13.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='47.5' y1='20.7' x2='45.0' y2='14.6' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='50.0' y1='21.1' x2='52.5' y2='29.1' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='50.0' y1='21.1' x2='48.4' y2='29.0' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='50.0' y1='21.1' x2='43.9' y2='28.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='50.0' y1='21.1' x2='53.7' y2='15.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='50.0' y1='21.1' x2='50.8' y2='13.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='50.0' y1='21.1' x2='46.4' y2='12.7' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='52.5' y1='21.5' x2='54.8' y2='28.5' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='52.5' y1='21.5' x2='50.8' y2='30.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='52.5' y1='21.5' x2='46.4' y2='29.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='52.5' y1='21.5' x2='57.8' y2='13.4' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='52.5' y1='21.5' x2='53.3' y2='12.1' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='52.5' y1='21.5' x2='49.1' y2='13.8' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='55.0' y1='21.8' x2='58.1' y2='30.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='55.0' y1='21.8' x2='53.5' y2='30.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='55.0' y1='21.8' x2='50.6' y2='27.4' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='55.0' y1='21.8' x2='59.7' y2='14.5' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='55.0' y1='21.8' x2='55.6' y2='13.4' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='55.0' y1='21.8' x2='51.3' y2='13.7' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='57.5' y1='22.1' x2='60.6' y2='30.8' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='57.5' y1='22.1' x2='56.0' y2='31.6' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='57.5' y1='22.1' x2='53.0' y2='27.9' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='57.5' y1='22.1' x2='61.0' y2='16.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='57.5' y1='22.1' x2='58.0' y2='13.8' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='57.5' y1='22.1' x2='53.6' y2='13.8' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='60.0' y1='22.3' x2='62.8' y2='29.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='60.0' y1='22.3' x2='58.8' y2='31.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='60.0' y1='22.3' x2='55.1' y2='29.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='60.0' y1='22.3' x2='64.3' y2='15.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='60.0' y1='22.3' x2='60.4' y2='13.4' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='60.0' y1='22.3' x2='55.7' y2='13.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='62.5' y1='22.5' x2='66.0' y2='31.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='62.5' y1='22.5' x2='61.5' y2='30.4' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='62.5' y1='22.5' x2='57.8' y2='29.1' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='62.5' y1='22.5' x2='66.9' y2='14.9' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='62.5' y1='22.5' x2='62.7' y2='15.8' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='62.5' y1='22.5' x2='58.3' y2='14.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='65.0' y1='22.7' x2='68.7' y2='31.8' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='65.0' y1='22.7' x2='64.2' y2='29.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='65.0' y1='22.7' x2='59.3' y2='30.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='65.0' y1='22.7' x2='69.5' y2='14.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='65.0' y1='22.7' x2='65.1' y2='14.8' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='65.0' y1='22.7' x2='61.7' y2='16.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='67.5' y1='22.8' x2='70.3' y2='29.3' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='67.5' y1='22.8' x2='66.6' y2='32.8' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='67.5' y1='22.8' x2='63.2' y2='29.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='67.5' y1='22.8' x2='71.2' y2='16.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='67.5' y1='22.8' x2='67.5' y2='13.8' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='67.5' y1='22.8' x2='63.8' y2='16.1' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='70.0' y1='22.9' x2='73.3' y2='30.3' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='70.0' y1='22.9' x2='69.4' y2='30.7' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='70.0' y1='22.9' x2='65.5' y2='29.9' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='70.0' y1='22.9' x2='73.2' y2='16.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='70.0' y1='22.9' x2='69.8' y2='13.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='70.0' y1='22.9' x2='66.6' y2='17.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='72.5' y1='23.0' x2='75.3' y2='29.0' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='72.5' y1='23.0' x2='72.0' y2='30.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='72.5' y1='23.0' x2='67.5' y2='30.9' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='72.5' y1='23.0' x2='76.1' y2='15.9' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='72.5' y1='23.0' x2='72.2' y2='14.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='72.5' y1='23.0' x2='68.7' y2='16.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='75.0' y1='23.0' x2='78.5' y2='30.2' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='75.0' y1='23.0' x2='74.6' y2='30.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='75.0' y1='23.0' x2='70.4' y2='30.4' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='75.0' y1='23.0' x2='78.0' y2='16.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='75.0' y1='23.0' x2='74.7' y2='16.3' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='75.0' y1='23.0' x2='70.8' y2='16.1' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='77.5' y1='23.0' x2='82.0' y2='31.9' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='77.5' y1='23.0' x2='77.2' y2='32.7' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='77.5' y1='23.0' x2='73.1' y2='30.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='77.5' y1='23.0' x2='81.0' y2='15.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='77.5' y1='23.0' x2='76.9' y2='13.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='77.5' y1='23.0' x2='73.5' y2='16.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='80.0' y1='22.9' x2='83.3' y2='29.3' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='80.0' y1='22.9' x2='79.8' y2='31.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='80.0' y1='22.9' x2='76.3' y2='29.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='80.0' y1='22.9' x2='83.0' y2='16.1' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='80.0' y1='22.9' x2='79.2' y2='13.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='80.0' y1='22.9' x2='76.4' y2='17.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='82.5' y1='22.8' x2='86.4' y2='30.1' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='82.5' y1='22.8' x2='82.5' y2='32.6' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='82.5' y1='22.8' x2='78.2' y2='30.5' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='82.5' y1='22.8' x2='86.0' y2='14.7' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='82.5' y1='22.8' x2='81.6' y2='13.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='82.5' y1='22.8' x2='77.5' y2='15.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='85.0' y1='22.7' x2='88.8' y2='29.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='85.0' y1='22.7' x2='85.1' y2='30.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='85.0' y1='22.7' x2='80.3' y2='31.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='85.0' y1='22.7' x2='87.5' y2='16.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='85.0' y1='22.7' x2='84.1' y2='14.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='85.0' y1='22.7' x2='81.1' y2='17.1' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='87.5' y1='22.5' x2='92.3' y2='30.8' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='87.5' y1='22.5' x2='87.7' y2='31.1' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='87.5' y1='22.5' x2='84.5' y2='28.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='87.5' y1='22.5' x2='90.1' y2='16.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='87.5' y1='22.5' x2='86.7' y2='16.1' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='87.5' y1='22.5' x2='81.7' y2='14.5' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='90.0' y1='22.3' x2='93.8' y2='28.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='90.0' y1='22.3' x2='90.3' y2='29.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='90.0' y1='22.3' x2='87.1' y2='28.1' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='90.0' y1='22.3' x2='92.4' y2='16.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='90.0' y1='22.3' x2='88.8' y2='14.1' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='90.0' y1='22.3' x2='85.6' y2='16.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='92.5' y1='22.1' x2='96.1' y2='27.9' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='92.5' y1='22.1' x2='92.9' y2='29.1' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='92.5' y1='22.1' x2='89.1' y2='29.2' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='92.5' y1='22.1' x2='95.1' y2='15.0' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='92.5' y1='22.1' x2='91.4' y2='15.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='92.5' y1='22.1' x2='87.1' y2='15.1' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='95.0' y1='21.8' x2='100.0' y2='29.5' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='95.0' y1='21.8' x2='95.5' y2='28.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='95.0' y1='21.8' x2='92.2' y2='27.8' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='95.0' y1='21.8' x2='97.9' y2='13.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='95.0' y1='21.8' x2='93.4' y2='12.2' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='95.0' y1='21.8' x2='89.2' y2='14.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='97.5' y1='21.5' x2='101.3' y2='27.1' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='97.5' y1='21.5' x2='98.1' y2='28.4' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='97.5' y1='21.5' x2='93.5' y2='30.5' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='97.5' y1='21.5' x2='100.4' y2='12.5' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='97.5' y1='21.5' x2='95.9' y2='12.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='97.5' y1='21.5' x2='92.3' y2='15.1' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='100.0' y1='21.1' x2='104.6' y2='27.8' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='100.0' y1='21.1' x2='100.9' y2='30.2' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='100.0' y1='21.1' x2='96.6' y2='29.2' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='100.0' y1='21.1' x2='102.7' y2='12.4' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='100.0' y1='21.1' x2='98.5' y2='13.9' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='100.0' y1='21.1' x2='93.9' y2='13.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='102.5' y1='20.7' x2='107.7' y2='28.1' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='102.5' y1='20.7' x2='103.3' y2='28.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='102.5' y1='20.7' x2='99.4' y2='28.3' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='102.5' y1='20.7' x2='104.4' y2='14.2' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='102.5' y1='20.7' x2='100.5' y2='11.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='102.5' y1='20.7' x2='98.1' y2='15.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='105.0' y1='20.3' x2='109.5' y2='26.5' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='105.0' y1='20.3' x2='106.1' y2='28.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='105.0' y1='20.3' x2='102.6' y2='26.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='105.0' y1='20.3' x2='107.2' y2='12.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='105.0' y1='20.3' x2='103.0' y2='11.6' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='105.0' y1='20.3' x2='100.0' y2='14.7' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='107.5' y1='19.8' x2='112.4' y2='26.3' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='107.5' y1='19.8' x2='108.8' y2='28.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='107.5' y1='19.8' x2='104.9' y2='26.9' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='107.5' y1='19.8' x2='110.0' y2='10.3' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='107.5' y1='19.8' x2='105.7' y2='12.5' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='107.5' y1='19.8' x2='101.2' y2='12.9' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='110.0' y1='19.3' x2='116.1' y2='27.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='110.0' y1='19.3' x2='111.1' y2='26.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='110.0' y1='19.3' x2='107.7' y2='25.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='110.0' y1='19.3' x2='111.7' y2='12.5' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='110.0' y1='19.3' x2='107.5' y2='9.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='110.0' y1='19.3' x2='104.1' y2='13.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='112.5' y1='18.8' x2='118.5' y2='26.3' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='112.5' y1='18.8' x2='113.8' y2='26.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='112.5' y1='18.8' x2='110.0' y2='26.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='112.5' y1='18.8' x2='114.0' y2='12.4' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='112.5' y1='18.8' x2='110.1' y2='10.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='112.5' y1='18.8' x2='107.2' y2='13.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='115.0' y1='18.2' x2='120.0' y2='24.3' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='115.0' y1='18.2' x2='116.4' y2='25.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='115.0' y1='18.2' x2='113.0' y2='24.4' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='115.0' y1='18.2' x2='117.0' y2='8.9' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='115.0' y1='18.2' x2='112.2' y2='8.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='115.0' y1='18.2' x2='108.6' y2='11.8' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='117.5' y1='17.5' x2='122.3' y2='23.2' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='117.5' y1='17.5' x2='119.1' y2='25.3' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='117.5' y1='17.5' x2='115.2' y2='25.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='117.5' y1='17.5' x2='119.3' y2='8.6' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='117.5' y1='17.5' x2='115.3' y2='10.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='117.5' y1='17.5' x2='110.7' y2='11.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='120.0' y1='16.9' x2='125.7' y2='23.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='120.0' y1='16.9' x2='121.6' y2='24.1' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='120.0' y1='16.9' x2='117.7' y2='24.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='120.0' y1='16.9' x2='121.3' y2='9.8' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='120.0' y1='16.9' x2='117.1' y2='8.1' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='120.0' y1='16.9' x2='113.0' y2='10.3' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='122.5' y1='16.2' x2='129.0' y2='23.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='122.5' y1='16.2' x2='124.6' y2='25.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='122.5' y1='16.2' x2='119.9' y2='25.6' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='122.5' y1='16.2' x2='123.9' y2='8.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='122.5' y1='16.2' x2='119.7' y2='7.9' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='122.5' y1='16.2' x2='116.5' y2='10.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='125.0' y1='15.4' x2='129.8' y2='20.7' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='125.0' y1='15.4' x2='126.9' y2='22.9' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='125.0' y1='15.4' x2='123.1' y2='22.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='125.0' y1='15.4' x2='126.2' y2='7.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='125.0' y1='15.4' x2='122.5' y2='8.3' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='125.0' y1='15.4' x2='119.8' y2='10.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='127.5' y1='14.7' x2='132.1' y2='19.6' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='127.5' y1='14.7' x2='129.6' y2='22.8' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='127.5' y1='14.7' x2='125.2' y2='24.1' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='127.5' y1='14.7' x2='128.6' y2='6.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='127.5' y1='14.7' x2='124.9' y2='7.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='127.5' y1='14.7' x2='121.7' y2='9.6' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='130.0' y1='13.9' x2='135.3' y2='19.3' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='130.0' y1='13.9' x2='132.0' y2='21.0' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='130.0' y1='13.9' x2='127.8' y2='23.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='130.0' y1='13.9' x2='131.0' y2='6.1' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='130.0' y1='13.9' x2='127.2' y2='6.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='130.0' y1='13.9' x2='123.0' y2='8.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='132.5' y1='13.0' x2='137.8' y2='18.3' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='132.5' y1='13.0' x2='134.4' y2='19.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='132.5' y1='13.0' x2='131.0' y2='19.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='132.5' y1='13.0' x2='133.4' y2='5.2' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='132.5' y1='13.0' x2='129.5' y2='5.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='132.5' y1='13.0' x2='125.2' y2='7.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='135.0' y1='12.1' x2='140.0' y2='17.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='135.0' y1='12.1' x2='137.6' y2='20.7' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='135.0' y1='12.1' x2='133.0' y2='21.8' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='135.0' y1='12.1' x2='135.7' y2='5.7' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='135.0' y1='12.1' x2='131.2' y2='3.1' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='135.0' y1='12.1' x2='127.3' y2='5.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='137.5' y1='11.2' x2='144.2' y2='17.6' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='137.5' y1='11.2' x2='139.7' y2='17.9' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='137.5' y1='11.2' x2='135.7' y2='20.8' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='137.5' y1='11.2' x2='138.1' y2='4.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='137.5' y1='11.2' x2='134.9' y2='5.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='137.5' y1='11.2' x2='131.7' y2='6.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='140.0' y1='10.2' x2='146.4' y2='16.2' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='140.0' y1='10.2' x2='143.1' y2='19.6' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='140.0' y1='10.2' x2='138.5' y2='18.5' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='140.0' y1='10.2' x2='140.7' y2='1.3' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='140.0' y1='10.2' x2='137.2' y2='4.0' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='140.0' y1='10.2' x2='133.3' y2='5.2' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='142.5' y1='9.2' x2='148.3' y2='14.5' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='142.5' y1='9.2' x2='145.6' y2='18.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='142.5' y1='9.2' x2='141.4' y2='15.7' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='142.5' y1='9.2' x2='143.1' y2='-0.7' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='142.5' y1='9.2' x2='138.3' y2='0.3' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='142.5' y1='9.2' x2='135.9' y2='4.4' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='145.0' y1='8.2' x2='151.3' y2='13.7' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='145.0' y1='8.2' x2='148.4' y2='17.5' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='145.0' y1='8.2' x2='144.0' y2='14.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='145.0' y1='8.2' x2='145.4' y2='-0.0' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='145.0' y1='8.2' x2='142.0' y2='2.1' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='145.0' y1='8.2' x2='137.8' y2='3.1' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='147.5' y1='7.1' x2='153.0' y2='11.9' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='147.5' y1='7.1' x2='150.7' y2='15.5' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='147.5' y1='7.1' x2='146.4' y2='14.8' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='147.5' y1='7.1' x2='147.8' y2='-0.1' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='147.5' y1='7.1' x2='143.4' y2='-1.0' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='147.5' y1='7.1' x2='141.6' y2='3.0' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='150.0' y1='6.0' x2='155.8' y2='10.9' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='150.0' y1='6.0' x2='152.7' y2='12.8' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='150.0' y1='6.0' x2='149.1' y2='13.4' stroke='%231d8b55' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='150.0' y1='6.0' x2='150.2' y2='-0.9' stroke='%230e6638' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='150.0' y1='6.0' x2='146.0' y2='-1.7' stroke='%230a4d2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Cline x1='150.0' y1='6.0' x2='143.2' y2='1.4' stroke='%23127a47' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='30.0' cy='20.7' r='2.5' fill='%23b3263a'/%3E%3Ccircle cx='29.3' cy='19.9' r='.7' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='36.0' cy='20.7' r='2.5' fill='%23b3263a'/%3E%3Ccircle cx='35.3' cy='19.9' r='.7' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='33.0' cy='17.5' r='2.5' fill='%23b3263a'/%3E%3Ccircle cx='32.3' cy='16.7' r='.7' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='72.0' cy='26.0' r='2.5' fill='%23b3263a'/%3E%3Ccircle cx='71.3' cy='25.2' r='.7' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='78.0' cy='26.0' r='2.5' fill='%23b3263a'/%3E%3Ccircle cx='77.3' cy='25.2' r='.7' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='75.0' cy='22.8' r='2.5' fill='%23b3263a'/%3E%3Ccircle cx='74.3' cy='22.0' r='.7' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='114.0' cy='20.7' r='2.5' fill='%23b3263a'/%3E%3Ccircle cx='113.3' cy='19.9' r='.7' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='120.0' cy='20.7' r='2.5' fill='%23b3263a'/%3E%3Ccircle cx='119.3' cy='19.9' r='.7' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='117.0' cy='17.5' r='2.5' fill='%23b3263a'/%3E%3Ccircle cx='116.3' cy='16.7' r='.7' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='54.0' cy='25.7' r='3.4' fill='%23d8b45f'/%3E%3Ccircle cx='53.0' cy='24.6' r='1' fill='%23fff' opacity='.65'/%3E%3Ccircle cx='96.0' cy='25.7' r='3.4' fill='%23d8b45f'/%3E%3Ccircle cx='95.0' cy='24.6' r='1' fill='%23fff' opacity='.65'/%3E%3C/svg%3E") repeat-x 50% 0 / 140px 37px;
+    }
+    .nv-garland::before, .nv-garland::after { content:""; position:absolute; inset:0; background-repeat:repeat-x; background-position:50% 0; background-size:140px 37px; }
+    /* Luces LED modernas: bulbos de colores que se prenden y apagan en secuencia (animación SMIL dentro del SVG) */
+    .nv-garland::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='40' viewBox='0 0 150 40'%3E%3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='0' stop-color='%23ff4d5e' stop-opacity='.85'/%3E%3Cstop offset='.45' stop-color='%23ff4d5e' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23ff4d5e' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='0' stop-color='%23ffc94a' stop-opacity='.85'/%3E%3Cstop offset='.45' stop-color='%23ffc94a' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23ffc94a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='0' stop-color='%233ef0a4' stop-opacity='.85'/%3E%3Cstop offset='.45' stop-color='%233ef0a4' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%233ef0a4' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3'%3E%3Cstop offset='0' stop-color='%235cc8ff' stop-opacity='.85'/%3E%3Cstop offset='.45' stop-color='%235cc8ff' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%235cc8ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='7.47' y='10.98' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='7.47' y='12.58' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='6.08' y='13.18' width='6.6' height='8' rx='3.3' fill='%236b2a35'/%3E%3Cellipse cx='8.28' cy='15.38' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='9.38' cy='17.18' r='9' fill='url(%23g0)'/%3E%3Crect x='6.08' y='13.18' width='6.6' height='8' rx='3.3' fill='%23ff4d5e'/%3E%3Cellipse cx='9.38' cy='17.58' rx='1.9' ry='3' fill='%23ffd0d4' opacity='.9'/%3E%3Cellipse cx='8.28' cy='15.38' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3Canimate attributeName='opacity' values='0;1;1;0;0' keyTimes='0;.12;.5;.62;1' dur='3.2s' begin='-0.00s' repeatCount='indefinite'/%3E%3C/g%3E%3Crect x='26.23' y='17.36' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='26.23' y='18.96' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='24.82' y='19.56' width='6.6' height='8' rx='3.3' fill='%237d6a3c'/%3E%3Cellipse cx='27.02' cy='21.76' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='28.12' cy='23.56' r='9' fill='url(%23g1)'/%3E%3Crect x='24.82' y='19.56' width='6.6' height='8' rx='3.3' fill='%23ffc94a'/%3E%3Cellipse cx='28.12' cy='23.96' rx='1.9' ry='3' fill='%23fff3c9' opacity='.9'/%3E%3Cellipse cx='27.02' cy='21.76' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3Canimate attributeName='opacity' values='0;1;1;0;0' keyTimes='0;.12;.5;.62;1' dur='3.2s' begin='-0.40s' repeatCount='indefinite'/%3E%3C/g%3E%3Crect x='44.98' y='21.61' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='44.98' y='23.21' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='43.58' y='23.81' width='6.6' height='8' rx='3.3' fill='%232b6b55'/%3E%3Cellipse cx='45.77' cy='26.01' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='46.88' cy='27.81' r='9' fill='url(%23g2)'/%3E%3Crect x='43.58' y='23.81' width='6.6' height='8' rx='3.3' fill='%233ef0a4'/%3E%3Cellipse cx='46.88' cy='28.21' rx='1.9' ry='3' fill='%23d2ffe9' opacity='.9'/%3E%3Cellipse cx='45.77' cy='26.01' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3Canimate attributeName='opacity' values='0;1;1;0;0' keyTimes='0;.12;.5;.62;1' dur='3.2s' begin='-0.80s' repeatCount='indefinite'/%3E%3C/g%3E%3Crect x='63.73' y='23.73' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='63.73' y='25.33' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='62.33' y='25.93' width='6.6' height='8' rx='3.3' fill='%232f6584'/%3E%3Cellipse cx='64.53' cy='28.13' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='65.62' cy='29.93' r='9' fill='url(%23g3)'/%3E%3Crect x='62.33' y='25.93' width='6.6' height='8' rx='3.3' fill='%235cc8ff'/%3E%3Cellipse cx='65.62' cy='30.33' rx='1.9' ry='3' fill='%23d6f0ff' opacity='.9'/%3E%3Cellipse cx='64.53' cy='28.13' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3Canimate attributeName='opacity' values='0;1;1;0;0' keyTimes='0;.12;.5;.62;1' dur='3.2s' begin='-1.20s' repeatCount='indefinite'/%3E%3C/g%3E%3Crect x='82.47' y='23.73' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='82.47' y='25.33' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='81.08' y='25.93' width='6.6' height='8' rx='3.3' fill='%236b2a35'/%3E%3Cellipse cx='83.28' cy='28.13' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='84.38' cy='29.93' r='9' fill='url(%23g0)'/%3E%3Crect x='81.08' y='25.93' width='6.6' height='8' rx='3.3' fill='%23ff4d5e'/%3E%3Cellipse cx='84.38' cy='30.33' rx='1.9' ry='3' fill='%23ffd0d4' opacity='.9'/%3E%3Cellipse cx='83.28' cy='28.13' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3Canimate attributeName='opacity' values='0;1;1;0;0' keyTimes='0;.12;.5;.62;1' dur='3.2s' begin='-1.60s' repeatCount='indefinite'/%3E%3C/g%3E%3Crect x='101.22' y='21.61' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='101.22' y='23.21' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='99.83' y='23.81' width='6.6' height='8' rx='3.3' fill='%237d6a3c'/%3E%3Cellipse cx='102.03' cy='26.01' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='103.12' cy='27.81' r='9' fill='url(%23g1)'/%3E%3Crect x='99.83' y='23.81' width='6.6' height='8' rx='3.3' fill='%23ffc94a'/%3E%3Cellipse cx='103.12' cy='28.21' rx='1.9' ry='3' fill='%23fff3c9' opacity='.9'/%3E%3Cellipse cx='102.03' cy='26.01' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3Canimate attributeName='opacity' values='0;1;1;0;0' keyTimes='0;.12;.5;.62;1' dur='3.2s' begin='-2.00s' repeatCount='indefinite'/%3E%3C/g%3E%3Crect x='119.97' y='17.36' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='119.97' y='18.96' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='118.58' y='19.56' width='6.6' height='8' rx='3.3' fill='%232b6b55'/%3E%3Cellipse cx='120.78' cy='21.76' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='121.88' cy='23.56' r='9' fill='url(%23g2)'/%3E%3Crect x='118.58' y='19.56' width='6.6' height='8' rx='3.3' fill='%233ef0a4'/%3E%3Cellipse cx='121.88' cy='23.96' rx='1.9' ry='3' fill='%23d2ffe9' opacity='.9'/%3E%3Cellipse cx='120.78' cy='21.76' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3Canimate attributeName='opacity' values='0;1;1;0;0' keyTimes='0;.12;.5;.62;1' dur='3.2s' begin='-2.40s' repeatCount='indefinite'/%3E%3C/g%3E%3Crect x='138.72' y='10.98' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='138.72' y='12.58' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='137.32' y='13.18' width='6.6' height='8' rx='3.3' fill='%232f6584'/%3E%3Cellipse cx='139.53' cy='15.38' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='140.62' cy='17.18' r='9' fill='url(%23g3)'/%3E%3Crect x='137.32' y='13.18' width='6.6' height='8' rx='3.3' fill='%235cc8ff'/%3E%3Cellipse cx='140.62' cy='17.58' rx='1.9' ry='3' fill='%23d6f0ff' opacity='.9'/%3E%3Cellipse cx='139.53' cy='15.38' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3Canimate attributeName='opacity' values='0;1;1;0;0' keyTimes='0;.12;.5;.62;1' dur='3.2s' begin='-2.80s' repeatCount='indefinite'/%3E%3C/g%3E%3C/svg%3E"); }
+    .nv-garland::after { content:none; }
+    /* (las luces se animan dentro del propio SVG; ver .nv-garland::before) */
+    body.navidad .nv-b {
+        position:absolute; top:var(--top); left:calc(50% + var(--k) * var(--tile)); width:24px;
+        transform-origin:50% 0; transform:translateX(-50%);
+        animation:nvSway 4.4s ease-in-out var(--d) infinite alternate;
+    }
+    .nv-b svg { display:block; width:100%; height:auto; filter:drop-shadow(0 2px 2px rgba(0,0,0,0.16)); }
+    @keyframes nvSway { from { transform:translateX(-50%) rotate(-2.5deg); } to { transform:translateX(-50%) rotate(2.5deg); } }
+    @media (max-width:767px) {
+        body.navidad .nv-top { --tile:104px; --top:12px; }
+        .nv-garland { height:28px; background-size:104px 28px; }
+        .nv-garland::before, .nv-garland::after { background-size:104px 28px; }
+        body.navidad .nv-b { width:17px; }
+        .nv-b-d { display:none !important; }
+    }
+
+    /* Gorro + acebo sobre el logo */
+    .mqb-logo { position:relative; }
+    body.navidad .nv-hat {
+        display:block; position:absolute; top:-30%; left:50%; width:64%; z-index:2; pointer-events:none;
+        transform:translateX(-50%) rotate(9deg); filter:drop-shadow(0 2px 2px rgba(0,0,0,0.14));
+    }
+    body.navidad .nv-holly { display:block; position:absolute; right:-24%; bottom:-14%; width:52%; z-index:3; pointer-events:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,0.15)); }
+    body.navidad .mqb-logo { border-color:rgba(179,38,58,0.28); box-shadow:0 12px 26px -14px rgba(179,38,58,0.5); }
+    body.navidad .mqb-brand { margin-top:10px; }
+
+    /* Frase del header */
+    body.navidad .mqb-brand-tag { color:var(--nv-red); }
+    body.navidad .mqb-brand-tag::before, body.navidad .mqb-brand-tag::after { background:rgba(216,180,95,0.75); }
+
+    /* Categorías: activa en rojo (el verde queda para el resto) */
+    body.navidad #category-nav .category-btn.active,
+    body.navidad #category-nav .category-btn.mqb-parent-active { color:var(--nv-red) !important; }
+    body.navidad #category-nav .category-btn.active .mqb-cat-icon,
+    body.navidad #category-nav .category-btn.mqb-parent-active .mqb-cat-icon {
+        background:var(--nv-red); color:#fff; box-shadow:0 6px 12px -6px rgba(179,38,58,0.6);
+    }
+    body.navidad #category-nav .category-btn.active .mqb-cat-icon.has-img,
+    body.navidad #category-nav .category-btn.mqb-parent-active .mqb-cat-icon.has-img {
+        background:#fff; border-color:var(--nv-red);
+        box-shadow:0 0 0 2.5px var(--nv-red), 0 6px 12px -6px rgba(179,38,58,0.55);
+    }
+
+    /* Títulos de sección: acebo + línea rojo→verde */
+    body.navidad [data-cat-heading] h2::before {
+        content:""; display:inline-block; width:38px; height:30px; margin-right:10px; vertical-align:-5px;
+        background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -2 56 44'%3E%3Cg transform='translate(22 26) rotate(-148)'%3E%3Cpolygon points='0.0,-0.0 2.6,-2.7 5.2,-2.8 7.8,-5.9 10.4,-4.2 13.0,-7.0 15.6,-4.2 18.2,-5.9 20.8,-2.8 23.4,-2.7 26.0,0.0 23.4,2.7 20.8,2.8 18.2,5.9 15.6,4.2 13.0,7.0 10.4,4.2 7.8,5.9 5.2,2.8 2.6,2.7 0.0,0.0' fill='%230e6638'/%3E%3Cline x1='0' y1='0' x2='24' y2='0' stroke='%230a4a2a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(22 26) rotate(-32)'%3E%3Cpolygon points='0.0,-0.0 2.6,-2.7 5.2,-2.8 7.8,-5.9 10.4,-4.2 13.0,-7.0 15.6,-4.2 18.2,-5.9 20.8,-2.8 23.4,-2.7 26.0,0.0 23.4,2.7 20.8,2.8 18.2,5.9 15.6,4.2 13.0,7.0 10.4,4.2 7.8,5.9 5.2,2.8 2.6,2.7 0.0,0.0' fill='%23128048'/%3E%3Cline x1='0' y1='0' x2='24' y2='0' stroke='%230a4a2a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(22 26) rotate(-92)'%3E%3Cpolygon points='0.0,-0.0 2.6,-2.7 5.2,-2.8 7.8,-5.9 10.4,-4.2 13.0,-7.0 15.6,-4.2 18.2,-5.9 20.8,-2.8 23.4,-2.7 26.0,0.0 23.4,2.7 20.8,2.8 18.2,5.9 15.6,4.2 13.0,7.0 10.4,4.2 7.8,5.9 5.2,2.8 2.6,2.7 0.0,0.0' fill='%230f7040'/%3E%3Cline x1='0' y1='0' x2='24' y2='0' stroke='%230a4a2a' stroke-width='.8'/%3E%3C/g%3E%3Ccircle cx='19' cy='27' r='3.6' fill='%23b3263a'/%3E%3Ccircle cx='25.5' cy='27.5' r='3.6' fill='%23b3263a'/%3E%3Ccircle cx='22' cy='31.5' r='3.6' fill='%239e1f31'/%3E%3Ccircle cx='17.9' cy='25.9' r='.9' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='24.4' cy='26.4' r='.9' fill='%23fff' opacity='.7'/%3E%3C/svg%3E") no-repeat center / contain;
+    }
+    body.navidad [data-cat-heading] > .h-px {
+        height:2px !important; opacity:1 !important;
+        background:linear-gradient(90deg, rgba(179,38,58,0.55), rgba(1,73,38,0.35) 45%, rgba(1,73,38,0)) !important;
+    }
+
+    /* Cards */
+    body.navidad #products-grid > div:not([data-cat-heading]) { border-color:rgba(1,73,38,0.14); }
+    body.navidad #products-grid > div:not([data-cat-heading]):hover {
+        border-color:rgba(179,38,58,0.4) !important; box-shadow:0 14px 30px -18px rgba(179,38,58,0.45) !important;
+    }
+    body.navidad .nv-badge { display:block; }
+    .nv-badge span {
+        display:inline-flex; align-items:center; gap:6px; background:var(--nv-red); color:#fff;
+        font-size:10px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;
+        padding:6px 11px; border-radius:999px; box-shadow:0 4px 10px -4px rgba(179,38,58,0.55);
+    }
+    .nv-badge i { font-size:9px; color:var(--nv-gold-soft); }
+
+    /* Gorro de Papá Noel en la esquina de cada card */
+    .nv-card-hat { display:none; }
+    body.navidad .nv-card-hat {
+        display:block; position:absolute; top:-16px; right:-6px; width:54px; height:44px; z-index:5; pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath d='M9 40 C10 20 24 7 41 8 C49 8.5 55 13 56 20 C52 17.5 47.5 18.5 45 22 C53 26 57 33 57 40 Z' fill='%23c23a49'/%3E%3Cpath d='M9 40 C10 28 16 17 26 11 C21 20 20 30 22 40 Z' fill='%23a82d3b' opacity='.55'/%3E%3Crect x='5' y='37' width='56' height='12' rx='6' fill='%23fff' stroke='%23e6e6e6'/%3E%3Ccircle cx='54' cy='20' r='6.5' fill='%23fff' stroke='%23e6e6e6'/%3E%3C/svg%3E") no-repeat center / contain;
+        transform:rotate(18deg); filter:drop-shadow(0 2px 2px rgba(0,0,0,0.16));
+    }
+    body.navidad #products-grid > div:nth-child(even) .nv-card-hat { transform:rotate(12deg); }
+    @media (max-width:640px) { body.navidad .nv-card-hat { width:48px; height:39px; top:-14px; } }
+
+    /* ── Más decoración: moños, destellos, Santa asomado, detalles en cards ── */
+    .nv-bow, .nv-spark, .nv-santa, .nv-card-holly { display:none; }
+    body.navidad .nv-bow {
+        display:block; position:absolute; top:-3px; left:calc(50% + var(--k) * var(--tile)); width:30px; height:20.5px;
+        transform:translateX(-50%); pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 30'%3E%3Cpath d='M20 17 L13 29 L19 26 L22 30 L22 17Z' fill='%23a82d3b'/%3E%3Cpath d='M24 17 L31 29 L25 26 L22 30 L22 17Z' fill='%239e1f31'/%3E%3Cpath d='M22 15 C14 2 2 3 2 12 C2 22 14 22 22 15Z' fill='%23b3263a'/%3E%3Cpath d='M22 15 C30 2 42 3 42 12 C42 22 30 22 22 15Z' fill='%23b3263a'/%3E%3Cpath d='M22 15 C15 8 8 9 8 12 C8 16 15 17 22 15Z' fill='%238f1d2d' opacity='.75'/%3E%3Cpath d='M22 15 C29 8 36 9 36 12 C36 16 29 17 22 15Z' fill='%238f1d2d' opacity='.75'/%3E%3Crect x='18.5' y='10.5' width='7' height='9' rx='3' fill='%23c8414f'/%3E%3Crect x='20' y='12' width='1.8' height='4' rx='.9' fill='%23fff' opacity='.35'/%3E%3C/svg%3E") no-repeat center / contain;
+        filter:drop-shadow(0 2px 1.5px rgba(0,0,0,0.22));
+    }
+    @media (max-width:767px) { body.navidad .nv-bow { width:22px; height:15px; top:-2px; } }
+
+    body.navidad .nv-spark {
+        display:block; position:absolute; left:var(--x); top:var(--y); width:var(--s); height:var(--s); z-index:3; pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0 C12.8 7 17 11.2 24 12 C17 12.8 12.8 17 12 24 C11.2 17 7 12.8 0 12 C7 11.2 11.2 7 12 0Z' fill='%23e3c27a'/%3E%3C/svg%3E") no-repeat center / contain;
+        animation:nvSpark 2.8s ease-in-out var(--d) infinite;
+    }
+    @keyframes nvSpark { 0%,100% { opacity:.25; transform:scale(.55) rotate(0deg); } 50% { opacity:1; transform:scale(1.1) rotate(20deg); } }
+
+    /* Santa asomando sobre el buscador */
+    body.navidad #search-section { position:relative; margin-top:30px; }
+    body.navidad .nv-santa {
+        display:block; position:absolute; right:14px; bottom:calc(100% - 6px); width:76px; z-index:2; pointer-events:none;
+        filter:drop-shadow(0 3px 3px rgba(0,0,0,0.14));
+    }
+    .nv-santa svg { display:block; width:100%; height:auto; overflow:visible; }
+    .nv-wave { transform-box:fill-box; transform-origin:50% 100%; animation:nvWave 2.4s ease-in-out infinite; }
+    @keyframes nvWave { 0%,100% { transform:rotate(-7deg); } 50% { transform:rotate(11deg); } }
+    @media (max-width:640px) { body.navidad .nv-santa { width:68px; right:10px; } }
+
+    /* Cards: acebo en la esquina inferior, filete dorado y precio en verde */
+    body.navidad .nv-card-holly {
+        display:block; position:absolute; right:-8px; bottom:-8px; width:46px; height:38px; z-index:5; pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -2 56 44'%3E%3Cg transform='translate(22 26) rotate(-148)'%3E%3Cpolygon points='0.0,-0.0 2.6,-2.7 5.2,-2.8 7.8,-5.9 10.4,-4.2 13.0,-7.0 15.6,-4.2 18.2,-5.9 20.8,-2.8 23.4,-2.7 26.0,-0.0 26.0,0.0 23.4,2.7 20.8,2.8 18.2,5.9 15.6,4.2 13.0,7.0 10.4,4.2 7.8,5.9 5.2,2.8 2.6,2.7 0.0,0.0' fill='%230e6638'/%3E%3Cline x1='0' y1='0' x2='24' y2='0' stroke='%230a4a2a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(22 26) rotate(-32)'%3E%3Cpolygon points='0.0,-0.0 2.6,-2.7 5.2,-2.8 7.8,-5.9 10.4,-4.2 13.0,-7.0 15.6,-4.2 18.2,-5.9 20.8,-2.8 23.4,-2.7 26.0,-0.0 26.0,0.0 23.4,2.7 20.8,2.8 18.2,5.9 15.6,4.2 13.0,7.0 10.4,4.2 7.8,5.9 5.2,2.8 2.6,2.7 0.0,0.0' fill='%23128048'/%3E%3Cline x1='0' y1='0' x2='24' y2='0' stroke='%230a4a2a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(22 26) rotate(-92)'%3E%3Cpolygon points='0.0,-0.0 2.6,-2.7 5.2,-2.8 7.8,-5.9 10.4,-4.2 13.0,-7.0 15.6,-4.2 18.2,-5.9 20.8,-2.8 23.4,-2.7 26.0,-0.0 26.0,0.0 23.4,2.7 20.8,2.8 18.2,5.9 15.6,4.2 13.0,7.0 10.4,4.2 7.8,5.9 5.2,2.8 2.6,2.7 0.0,0.0' fill='%230f7040'/%3E%3Cline x1='0' y1='0' x2='24' y2='0' stroke='%230a4a2a' stroke-width='.8'/%3E%3C/g%3E%3Ccircle cx='19' cy='27' r='3.6' fill='%23b3263a'/%3E%3Ccircle cx='25.5' cy='27.5' r='3.6' fill='%23b3263a'/%3E%3Ccircle cx='22' cy='31.5' r='3.6' fill='%239e1f31'/%3E%3Ccircle cx='17.9' cy='25.9' r='.9' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='24.4' cy='26.4' r='.9' fill='%23fff' opacity='.7'/%3E%3C/svg%3E") no-repeat center / contain;
+        transform:rotate(-8deg); filter:drop-shadow(0 2px 2px rgba(0,0,0,0.16));
+    }
+    body.navidad #products-grid > div:not([data-cat-heading]) { box-shadow:inset 0 0 0 1px rgba(216,180,95,0.22); }
+    body.navidad .nv-price { color:var(--nv-green); }
+
+    @media (prefers-reduced-motion: reduce) {
+        body.navidad .nv-spark, .nv-wave { animation:none; }
+    }
+
+    /* Pie de página */
+    body.navidad .nv-footer-tag { color:var(--nv-red); }
+    body.navidad footer { position:relative; padding-top:64px; }
+    body.navidad .nv-garland-footer { display:block; position:absolute; top:0; left:0; right:0; }
+
+    @media (max-width:899px) { .nv-b-lg { display:none !important; } }
+    @media (max-width:1239px) { .nv-b-xl { display:none !important; } }
+
+    @media (prefers-reduced-motion: reduce) {
+        body.navidad .nv-b { animation:none; }
+        /* sin movimiento: versión estática (alternadas prendidas/apagadas) */
+        .nv-garland::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='40' viewBox='0 0 150 40'%3E%3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='0' stop-color='%23ff4d5e' stop-opacity='.85'/%3E%3Cstop offset='.45' stop-color='%23ff4d5e' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23ff4d5e' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='0' stop-color='%23ffc94a' stop-opacity='.85'/%3E%3Cstop offset='.45' stop-color='%23ffc94a' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23ffc94a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='0' stop-color='%233ef0a4' stop-opacity='.85'/%3E%3Cstop offset='.45' stop-color='%233ef0a4' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%233ef0a4' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3'%3E%3Cstop offset='0' stop-color='%235cc8ff' stop-opacity='.85'/%3E%3Cstop offset='.45' stop-color='%235cc8ff' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%235cc8ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='7.47' y='10.98' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='7.47' y='12.58' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='6.08' y='13.18' width='6.6' height='8' rx='3.3' fill='%236b2a35'/%3E%3Cellipse cx='8.28' cy='15.38' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='1'%3E%3Ccircle cx='9.38' cy='17.18' r='9' fill='url(%23g0)'/%3E%3Crect x='6.08' y='13.18' width='6.6' height='8' rx='3.3' fill='%23ff4d5e'/%3E%3Cellipse cx='9.38' cy='17.58' rx='1.9' ry='3' fill='%23ffd0d4' opacity='.9'/%3E%3Cellipse cx='8.28' cy='15.38' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Crect x='26.23' y='17.36' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='26.23' y='18.96' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='24.82' y='19.56' width='6.6' height='8' rx='3.3' fill='%237d6a3c'/%3E%3Cellipse cx='27.02' cy='21.76' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='28.12' cy='23.56' r='9' fill='url(%23g1)'/%3E%3Crect x='24.82' y='19.56' width='6.6' height='8' rx='3.3' fill='%23ffc94a'/%3E%3Cellipse cx='28.12' cy='23.96' rx='1.9' ry='3' fill='%23fff3c9' opacity='.9'/%3E%3Cellipse cx='27.02' cy='21.76' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Crect x='44.98' y='21.61' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='44.98' y='23.21' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='43.58' y='23.81' width='6.6' height='8' rx='3.3' fill='%232b6b55'/%3E%3Cellipse cx='45.77' cy='26.01' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='1'%3E%3Ccircle cx='46.88' cy='27.81' r='9' fill='url(%23g2)'/%3E%3Crect x='43.58' y='23.81' width='6.6' height='8' rx='3.3' fill='%233ef0a4'/%3E%3Cellipse cx='46.88' cy='28.21' rx='1.9' ry='3' fill='%23d2ffe9' opacity='.9'/%3E%3Cellipse cx='45.77' cy='26.01' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Crect x='63.73' y='23.73' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='63.73' y='25.33' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='62.33' y='25.93' width='6.6' height='8' rx='3.3' fill='%232f6584'/%3E%3Cellipse cx='64.53' cy='28.13' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='65.62' cy='29.93' r='9' fill='url(%23g3)'/%3E%3Crect x='62.33' y='25.93' width='6.6' height='8' rx='3.3' fill='%235cc8ff'/%3E%3Cellipse cx='65.62' cy='30.33' rx='1.9' ry='3' fill='%23d6f0ff' opacity='.9'/%3E%3Cellipse cx='64.53' cy='28.13' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Crect x='82.47' y='23.73' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='82.47' y='25.33' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='81.08' y='25.93' width='6.6' height='8' rx='3.3' fill='%236b2a35'/%3E%3Cellipse cx='83.28' cy='28.13' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='1'%3E%3Ccircle cx='84.38' cy='29.93' r='9' fill='url(%23g0)'/%3E%3Crect x='81.08' y='25.93' width='6.6' height='8' rx='3.3' fill='%23ff4d5e'/%3E%3Cellipse cx='84.38' cy='30.33' rx='1.9' ry='3' fill='%23ffd0d4' opacity='.9'/%3E%3Cellipse cx='83.28' cy='28.13' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Crect x='101.22' y='21.61' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='101.22' y='23.21' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='99.83' y='23.81' width='6.6' height='8' rx='3.3' fill='%237d6a3c'/%3E%3Cellipse cx='102.03' cy='26.01' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='103.12' cy='27.81' r='9' fill='url(%23g1)'/%3E%3Crect x='99.83' y='23.81' width='6.6' height='8' rx='3.3' fill='%23ffc94a'/%3E%3Cellipse cx='103.12' cy='28.21' rx='1.9' ry='3' fill='%23fff3c9' opacity='.9'/%3E%3Cellipse cx='102.03' cy='26.01' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Crect x='119.97' y='17.36' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='119.97' y='18.96' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='118.58' y='19.56' width='6.6' height='8' rx='3.3' fill='%232b6b55'/%3E%3Cellipse cx='120.78' cy='21.76' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='1'%3E%3Ccircle cx='121.88' cy='23.56' r='9' fill='url(%23g2)'/%3E%3Crect x='118.58' y='19.56' width='6.6' height='8' rx='3.3' fill='%233ef0a4'/%3E%3Cellipse cx='121.88' cy='23.96' rx='1.9' ry='3' fill='%23d2ffe9' opacity='.9'/%3E%3Cellipse cx='120.78' cy='21.76' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Crect x='138.72' y='10.98' width='3.8' height='3.4' rx='.9' fill='%23c9a85a'/%3E%3Crect x='138.72' y='12.58' width='3.8' height='.7' fill='%238f7436' opacity='.7'/%3E%3Crect x='137.32' y='13.18' width='6.6' height='8' rx='3.3' fill='%232f6584'/%3E%3Cellipse cx='139.53' cy='15.38' rx='.9' ry='1.5' fill='%23fff' opacity='.25'/%3E%3Cg opacity='0'%3E%3Ccircle cx='140.62' cy='17.18' r='9' fill='url(%23g3)'/%3E%3Crect x='137.32' y='13.18' width='6.6' height='8' rx='3.3' fill='%235cc8ff'/%3E%3Cellipse cx='140.62' cy='17.58' rx='1.9' ry='3' fill='%23d6f0ff' opacity='.9'/%3E%3Cellipse cx='139.53' cy='15.38' rx='.9' ry='1.5' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3C/svg%3E"); }
+    }
+    /* ═══════════ CARDS NAVIDEÑAS (limpias, solo con body.navidad) ═══════════ */
+    body.navidad #products-grid > div[data-category] {
+        display:flex; flex-direction:column; padding:8px; background:#fff;
+        border:1px solid #e8ecea; border-radius:20px;
+        box-shadow:0 1px 2px rgba(16,40,28,0.04), 0 10px 24px -18px rgba(16,40,28,0.35);
+    }
+    body.navidad #products-grid > div[data-category]:hover {
+        transform:translateY(-2px); border-color:rgba(179,38,58,0.35) !important;
+        box-shadow:0 18px 32px -20px rgba(16,40,28,0.4) !important;
+    }
+    /* Un solo detalle navideño: moño rojo en la esquina */
+    body.navidad #products-grid > div[data-category] .nv-card-hat {
+        display:block; position:absolute; top:-8px; right:-5px; width:36px; height:28px; z-index:5; pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2044%2034%27%3E%3Cpath%20d%3D%27M20%2015%20L11%2032%20L17%2029%20L21%2033%20L23%2017Z%27%20fill%3D%27%230a4a2b%27/%3E%3Cpath%20d%3D%27M24%2015%20L33%2032%20L27%2029%20L23%2033%20L21%2017Z%27%20fill%3D%27%230a4a2b%27/%3E%3Cpath%20d%3D%27M22%2014%20C14%20-1%201%202%202%2011%20C3%2021%2015%2021%2022%2014Z%27%20fill%3D%27%23126b40%27/%3E%3Cpath%20d%3D%27M22%2014%20C30%20-1%2043%202%2042%2011%20C41%2021%2029%2021%2022%2014Z%27%20fill%3D%27%23126b40%27/%3E%3Crect%20x%3D%2718%27%20y%3D%279%27%20width%3D%278%27%20height%3D%2710%27%20rx%3D%273.5%27%20fill%3D%27%231f8a55%27/%3E%3C/svg%3E") no-repeat center / contain; transform:rotate(14deg);
+        filter:drop-shadow(0 2px 2px rgba(0,0,0,0.18));
+    }
+    body.navidad #products-grid > div[data-category] .nv-card-holly { display:none; }
+    body.navidad #products-grid > div[data-category] > div.aspect-\[4\/3\] { margin-bottom:0; border-radius:14px; }
+    body.navidad #products-grid > div[data-category] > div:last-child {
+        flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; gap:12px; padding:12px 8px 6px;
+    }
+    body.navidad #products-grid > div[data-category] > div:last-child > * { margin:0; }
+    body.navidad #products-grid [data-card-title] { letter-spacing:0.01em; }
+    body.navidad #products-grid [data-card-desc] { color:#6b7570; font-weight:400; line-height:1.45; }
+    /* Precio: etiqueta de regalo discreta */
+    body.navidad #products-grid > div[data-category] > div:last-child > div:last-child { align-self:flex-start; }
+    body.navidad #products-grid > div[data-category] > div:last-child > div:last-child > * {
+        display:flex; align-items:baseline; gap:8px; padding:7px 13px 6px 24px;
+        background:radial-gradient(circle at 11px 50%, #fff 0 3px, transparent 3.5px), #eef5f1;
+        border-radius:4px 10px 10px 4px;
+        clip-path:polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%);
+    }
+    body.navidad #products-grid > div[data-category] .text-2xl { font-size:1.35rem; }
+
+    /* Celular: foto al costado, más productos a la vista */
+    @media (max-width:767px) {
+        body.navidad #products-grid { row-gap:12px; }
+        body.navidad #products-grid > div[data-category] { flex-direction:row; align-items:stretch; gap:12px; border-radius:18px; }
+        body.navidad #products-grid > div[data-category] > div.aspect-\[4\/3\] { flex:0 0 36%; max-width:140px; aspect-ratio:1/1; align-self:center; border-radius:12px; }
+        body.navidad #products-grid > div[data-category] > div:last-child { padding:6px 6px 4px 0; gap:8px; }
+        body.navidad #products-grid [data-card-title] { font-size:1.05rem; padding-right:18px; overflow-wrap:anywhere; }
+        body.navidad #products-grid [data-card-desc] { font-size:12px; }
+        body.navidad #products-grid > div[data-category] .text-2xl { font-size:1.15rem; }
+        body.navidad #products-grid > div[data-category] > div.aspect-\[4\/3\] > .absolute { left:5px; }
+        body.navidad #products-grid > div[data-category] > div.aspect-\[4\/3\] > .absolute > span { font-size:8px; padding:4px 7px; gap:4px; letter-spacing:0.03em; white-space:nowrap; }
+    }
+
+    /* ── Forma de caja de regalo: tapa con cinta y moño ── */
+    body.navidad #products-grid { row-gap:30px; padding-top:10px; }
+    body.navidad #products-grid > div[data-category] {
+        margin-top:6px; padding:24px 8px 8px;
+        border:1.5px solid #d9a3ab; border-radius:10px 10px 20px 20px;
+    }
+    body.navidad #products-grid > div[data-category]::before {
+        content:""; position:absolute; top:-3px; left:-6px; right:-6px; height:18px; border-radius:7px; pointer-events:none;
+        background:
+          linear-gradient(90deg, transparent calc(50% - 11px), #fff calc(50% - 11px), #fff calc(50% - 8px), #0d5c36 calc(50% - 8px), #0d5c36 calc(50% + 8px), #fff calc(50% + 8px), #fff calc(50% + 11px), transparent calc(50% + 11px)),
+          linear-gradient(180deg, #c73247, #ad2236);
+        box-shadow:0 5px 8px -4px rgba(80,10,20,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    body.navidad #products-grid > div[data-category] .nv-card-hat {
+        top:-22px; right:auto; left:50%; width:48px; height:37px; transform:translateX(-50%);
+    }
+    body.navidad #products-grid > div[data-category]:hover { border-color:#b3263a !important; }
+    @media (max-width:767px) {
+        body.navidad #products-grid { row-gap:24px; }
+        body.navidad #products-grid > div[data-category] { padding:22px 8px 8px; border-radius:10px 10px 18px 18px; }
+        body.navidad #products-grid [data-card-title] { padding-right:0; }
+    }
+
+    /* ═══════════ SLIDE NAVIDEÑO DEL BANNER (rojo, verde y blanco) ═══════════ */
+    .mqb-hero-wrap { display:none; }            /* fuera de las fiestas no queda un banner vacío */
+    body.navidad .mqb-hero-wrap { display:block; }
+    .mqb-hero-slide.nv-slide { display:none; }
+    body.navidad .mqb-hero-slide.nv-slide { display:flex; }
+
+    .mqb-fiestas-v2 {
+        /* FOTO DE FONDO: cambiá solo esta dirección */
+        --mqb-foto:url("https://res.cloudinary.com/dloroyhev/image/upload/v1796349749/nbgvbs3aissvpbfaf09s.webp");
+        position:relative; isolation:isolate; overflow:hidden; min-height:320px; color:#fff;
+        background:#06291a var(--mqb-foto) center / cover no-repeat;
+    }
+    /* Velo verde para que el texto se lea sobre cualquier foto */
+    .mqb-fiestas-v2::before { content:""; position:absolute; inset:0; z-index:0;
+        background:linear-gradient(100deg, rgba(1,12,7,0.97) 0%, rgba(2,20,12,0.93) 45%, rgba(2,20,12,0.80) 75%, rgba(1,12,7,0.85) 100%); }
+    .mqb-fv2-outer, .mqb-fv2-inner { position:absolute; z-index:1; pointer-events:none; }
+    .mqb-fv2-outer { inset:10px; border:1px solid rgba(255,255,255,0.45); border-radius:14px; }
+    .mqb-fv2-inner { inset:15px; border:1px solid rgba(255,255,255,0.16); border-radius:10px; }
+    .mqb-fv2-content { position:relative; z-index:2; flex:1; display:flex; align-items:center; justify-content:space-between; gap:32px; max-width:1080px; margin:0 auto; padding:44px 64px; }
+    .mqb-fv2-copy { max-width:660px; }
+    .mqb-fv2-eyebrow { display:inline-block; padding:6px 12px; border-radius:999px; background:#b3263a; font-family:'Plus Jakarta Sans',sans-serif; font-size:10px; font-weight:700; letter-spacing:0.2em; }
+    .mqb-fv2-title { margin:14px 0 12px; font-family:'Playfair Display',serif; font-style:italic; font-weight:600; font-size:clamp(28px,3.9vw,46px); line-height:1.12; text-shadow:0 2px 14px rgba(0,0,0,0.4); }
+    .mqb-fv2-title em { display:block; color:#ff6b75; }
+    .mqb-fv2-rule { display:flex; align-items:center; gap:10px; margin:0 0 14px; font-size:12px; }
+    .mqb-fv2-rule i { width:48px; height:1px; background:linear-gradient(90deg,transparent,#fff); }
+    .mqb-fv2-rule i:last-child { transform:scaleX(-1); }
+    .mqb-fv2-rule b { font-weight:400; }
+    .mqb-fv2-text { max-width:520px; font-size:13px; line-height:1.6; color:rgba(255,255,255,0.86); }
+
+    /* Logo del local con gorrito */
+    .mqb-fv2-logo { position:relative; flex-shrink:0; width:168px; height:168px; padding:22px; border-radius:50%; background:#fff;
+        box-shadow:0 0 0 6px rgba(255,255,255,0.18), 0 20px 36px -14px rgba(0,0,0,0.65); }
+    .mqb-fv2-logo img { width:100%; height:100%; object-fit:contain; display:block; }
+    .mqb-fv2-hat { position:absolute; top:-27%; left:50%; width:66%; transform:translateX(-50%) rotate(9deg); pointer-events:none; filter:drop-shadow(0 3px 3px rgba(0,0,0,0.3)); }
+
+    /* Nieve y bolas colgantes */
+    .mqb-fv2-lights { position:absolute; inset:0; z-index:1; pointer-events:none;
+        background:
+          radial-gradient(circle at 58% 22%, rgba(255,255,255,.8) 0 1.5px, transparent 3px),
+          radial-gradient(circle at 66% 76%, rgba(255,255,255,.6) 0 2px, transparent 4px),
+          radial-gradient(circle at 73% 38%, rgba(255,255,255,.5) 0 1px, transparent 2.5px),
+          radial-gradient(circle at 94% 70%, rgba(255,255,255,.7) 0 1.5px, transparent 3px),
+          radial-gradient(circle at 47% 86%, rgba(255,255,255,.5) 0 1px, transparent 2.5px),
+          radial-gradient(circle at 4% 18%, rgba(255,255,255,.6) 0 1.5px, transparent 3px);
+        animation:mqbLights 4.5s ease-in-out infinite alternate; }
+    @keyframes mqbLights { from { opacity:.4; } to { opacity:1; } }
+    .mqb-fv2-ball { position:absolute; top:11px; z-index:1; pointer-events:none; transform-origin:50% 0; animation:mqbSway 6s ease-in-out infinite alternate; filter:drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
+    .mqb-fv2-ball.b1 { right:31%; }
+    .mqb-fv2-ball.b2 { right:27%; animation-delay:-2s; }
+    .mqb-fv2-ball.b3 { right:36%; animation-delay:-4s; }
+    @keyframes mqbSway { from { transform:rotate(-2.5deg); } to { transform:rotate(2.5deg); } }
+    .mqb-fv2-copy > * { animation:mqbRise .8s cubic-bezier(.2,.7,.2,1) both; }
+    .mqb-fv2-copy > :nth-child(2) { animation-delay:.1s; }
+    .mqb-fv2-copy > :nth-child(3) { animation-delay:.2s; }
+    .mqb-fv2-copy > :nth-child(4) { animation-delay:.3s; }
+    @keyframes mqbRise { from { opacity:0; transform:translateY(12px); } }
+
+    @media (max-width:1023px) { .mqb-fv2-ball { display:none; } }
+    @media (max-width:767px) {
+        .mqb-fiestas-v2 { min-height:340px; }
+        .mqb-fiestas-v2::before { background:linear-gradient(180deg, rgba(1,12,7,0.84) 0%, rgba(2,18,11,0.93) 40%, rgba(1,12,7,0.97) 100%); }
+        .mqb-fv2-content { flex-direction:column-reverse; justify-content:center; gap:16px; padding:44px 28px 32px; text-align:center; }
+        .mqb-fv2-logo { width:96px; height:96px; padding:13px; }
+        .mqb-fv2-eyebrow { font-size:9px; letter-spacing:0.14em; }
+        .mqb-fv2-title { font-size:clamp(25px,7.2vw,34px); text-wrap:balance; }
+        .mqb-fv2-rule { justify-content:center; }
+        .mqb-fv2-text { margin:0 auto; font-size:12px; }
+        .mqb-fv2-ball.b1, .mqb-fv2-ball.b3 { display:block; width:auto; height:70px; }
+        .mqb-fv2-ball.b1 { right:30px; }
+        .mqb-fv2-ball.b3 { right:auto; left:34px; height:52px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .mqb-fv2-ball, .mqb-fv2-lights, .mqb-fv2-copy > * { animation:none; } }
+
+    /* ── Badge "Nuevo" (texto editable desde menu.json → badge_nuevo) ── */
+    .badge-nuevo {
+        display:block; width:fit-content; max-width:100%; margin-bottom:6px;
+        padding:4px 9px; border-radius:6px;
+        background:#a3f0c4; color:#014926;
+        font-family:'Inter',sans-serif; font-size:11px; font-weight:800; line-height:1.2;
+        letter-spacing:.06em; text-transform:uppercase;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .badge-nuevo--slide { margin-bottom:0; font-size:10px; padding:5px 10px; }
  </style>
 </head>
 <body class="bg-white text-mqb-dark font-sans selection:bg-mqb-blue selection:text-white">
+ <script>
+ (function () {
+     var d = new Date(), m = d.getMonth() + 1;
+     var auto = (m === 12) || (m === 1 && d.getDate() <= 6);
+     var q = new URLSearchParams(location.search).get('navidad');
+     var on = q === '1' ? true : (q === '0' ? false : auto);
+     if (on) document.body.classList.add('navidad');
+ })();
+ </script>
 
  <div class="fixed inset-0 bg-pattern -z-10"></div>
 
- <header class="sticky top-0 z-50 bg-white/95 border-b border-gray-100" style="will-change: transform;">
-     <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
-         <div class="flex items-center gap-4">
-             <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" 
-             alt="Logo Mas que Burger's" class="w-14 h-14 object-contain">
-             <div>
-                 <h1 class="font-impact text-3xl tracking-tight leading-none uppercase">Mas que <span class="text-mqb-blue">Burgers</span></h1>
-                 <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest italic">Más sabor en cada bocado</p>
+ <div class="nv-top" aria-hidden="true"><div class="nv-garland"></div><span class="nv-b" style="--k:-1;--d:-1s"><svg viewBox="0 0 24 38" aria-hidden="true"><line x1="12" y1="0" x2="12" y2="14" stroke="#b9ab8d" stroke-width=".9"/><rect x="9" y="14" width="6" height="4" rx="1" fill="#d8b45f"/><circle cx="12" cy="28" r="10" fill="#b3263a"/><ellipse cx="12" cy="28" rx="10" ry="3.2" fill="none" stroke="#d8b45f" stroke-width=".9" opacity=".85"/><ellipse cx="8" cy="23.5" rx="3" ry="2" fill="#fff" opacity=".38" transform="rotate(-30 8 23.5)"/></svg></span><span class="nv-b" style="--k:1;--d:-2.2s"><svg viewBox="0 0 24 48" aria-hidden="true"><line x1="12" y1="0" x2="12" y2="24" stroke="#b9ab8d" stroke-width=".9"/><rect x="9" y="24" width="6" height="4" rx="1" fill="#d8b45f"/><circle cx="12" cy="38" r="10" fill="#0f6b3d"/><ellipse cx="12" cy="38" rx="10" ry="3.2" fill="none" stroke="#d8b45f" stroke-width=".9" opacity=".85"/><ellipse cx="8" cy="33.5" rx="3" ry="2" fill="#fff" opacity=".38" transform="rotate(-30 8 33.5)"/></svg></span><span class="nv-b nv-b-d" style="--k:-2;--d:-0.4s"><svg viewBox="0 0 24 48" aria-hidden="true"><line x1="12" y1="0" x2="12" y2="24" stroke="#b9ab8d" stroke-width=".9"/><rect x="9" y="24" width="6" height="4" rx="1" fill="#d8b45f"/><circle cx="12" cy="38" r="10" fill="#0f6b3d"/><ellipse cx="12" cy="38" rx="10" ry="3.2" fill="none" stroke="#d8b45f" stroke-width=".9" opacity=".85"/><ellipse cx="8" cy="33.5" rx="3" ry="2" fill="#fff" opacity=".38" transform="rotate(-30 8 33.5)"/></svg></span><span class="nv-b nv-b-d" style="--k:2;--d:-3s"><svg viewBox="0 0 24 38" aria-hidden="true"><line x1="12" y1="0" x2="12" y2="14" stroke="#b9ab8d" stroke-width=".9"/><rect x="9" y="14" width="6" height="4" rx="1" fill="#d8b45f"/><circle cx="12" cy="28" r="10" fill="#b3263a"/><ellipse cx="12" cy="28" rx="10" ry="3.2" fill="none" stroke="#d8b45f" stroke-width=".9" opacity=".85"/><ellipse cx="8" cy="23.5" rx="3" ry="2" fill="#fff" opacity=".38" transform="rotate(-30 8 23.5)"/></svg></span><span class="nv-b nv-b-d nv-b-lg" style="--k:-3;--d:-1.6s"><svg viewBox="0 0 24 42" aria-hidden="true"><line x1="12" y1="0" x2="12" y2="18" stroke="#b9ab8d" stroke-width=".9"/><rect x="9" y="18" width="6" height="4" rx="1" fill="#a7803a"/><circle cx="12" cy="32" r="10" fill="#d8b45f"/><ellipse cx="12" cy="32" rx="10" ry="3.2" fill="none" stroke="#a7803a" stroke-width=".9" opacity=".85"/><ellipse cx="8" cy="27.5" rx="3" ry="2" fill="#fff" opacity=".38" transform="rotate(-30 8 27.5)"/></svg></span><span class="nv-b nv-b-d nv-b-lg" style="--k:3;--d:-2.6s"><svg viewBox="0 0 24 52" aria-hidden="true"><line x1="12" y1="0" x2="12" y2="28" stroke="#b9ab8d" stroke-width=".9"/><rect x="9" y="28" width="6" height="4" rx="1" fill="#a7803a"/><circle cx="12" cy="42" r="10" fill="#d8b45f"/><ellipse cx="12" cy="42" rx="10" ry="3.2" fill="none" stroke="#a7803a" stroke-width=".9" opacity=".85"/><ellipse cx="8" cy="37.5" rx="3" ry="2" fill="#fff" opacity=".38" transform="rotate(-30 8 37.5)"/></svg></span><span class="nv-b nv-b-d nv-b-xl" style="--k:-4;--d:-0.9s"><svg viewBox="0 0 24 50" aria-hidden="true"><line x1="12" y1="0" x2="12" y2="26" stroke="#b9ab8d" stroke-width=".9"/><rect x="9" y="26" width="6" height="4" rx="1" fill="#d8b45f"/><circle cx="12" cy="40" r="10" fill="#b3263a"/><ellipse cx="12" cy="40" rx="10" ry="3.2" fill="none" stroke="#d8b45f" stroke-width=".9" opacity=".85"/><ellipse cx="8" cy="35.5" rx="3" ry="2" fill="#fff" opacity=".38" transform="rotate(-30 8 35.5)"/></svg></span><span class="nv-b nv-b-d nv-b-xl" style="--k:4;--d:-1.9s"><svg viewBox="0 0 24 40" aria-hidden="true"><line x1="12" y1="0" x2="12" y2="16" stroke="#b9ab8d" stroke-width=".9"/><rect x="9" y="16" width="6" height="4" rx="1" fill="#d8b45f"/><circle cx="12" cy="30" r="10" fill="#0f6b3d"/><ellipse cx="12" cy="30" rx="10" ry="3.2" fill="none" stroke="#d8b45f" stroke-width=".9" opacity=".85"/><ellipse cx="8" cy="25.5" rx="3" ry="2" fill="#fff" opacity=".38" transform="rotate(-30 8 25.5)"/></svg></span><span class="nv-bow" style="--k:-0.5"></span><span class="nv-bow" style="--k:0.5"></span><span class="nv-bow" style="--k:-1.5"></span><span class="nv-bow" style="--k:1.5"></span><span class="nv-bow nv-b-d" style="--k:-2.5"></span><span class="nv-bow nv-b-d" style="--k:2.5"></span><span class="nv-bow nv-b-d nv-b-lg" style="--k:-3.5"></span><span class="nv-bow nv-b-d nv-b-lg" style="--k:3.5"></span></div>
+
+ <header class="mqb-header sticky top-0 z-50 bg-white/95 border-b border-gray-100" style="will-change: transform;">
+     <div class="mqb-header-inner max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+         <div class="mqb-brand-row">
+             <div class="mqb-brand">
+                 <span class="mqb-logo">
+                     <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" alt="Logo Mas que Burger's">
+                     <svg class="nv-hat" viewBox="0 0 64 52" aria-hidden="true"><path d="M9 40 C10 20 24 7 41 8 C49 8.5 55 13 56 20 C52 17.5 47.5 18.5 45 22 C53 26 57 33 57 40 Z" fill="#c23a49"/><path d="M9 40 C10 28 16 17 26 11 C21 20 20 30 22 40 Z" fill="#a82d3b" opacity=".55"/><rect x="5" y="37" width="56" height="12" rx="6" fill="#fff" stroke="#e6e6e6"/><circle cx="54" cy="20" r="6.5" fill="#fff" stroke="#e6e6e6"/></svg>
+                     <svg class="nv-holly" aria-hidden="true" viewBox="-4 -2 56 44"><g transform="translate(22 26) rotate(-148)"><polygon points="0.0,-0.0 2.6,-2.7 5.2,-2.8 7.8,-5.9 10.4,-4.2 13.0,-7.0 15.6,-4.2 18.2,-5.9 20.8,-2.8 23.4,-2.7 26.0,0.0 23.4,2.7 20.8,2.8 18.2,5.9 15.6,4.2 13.0,7.0 10.4,4.2 7.8,5.9 5.2,2.8 2.6,2.7 0.0,0.0" fill="#0e6638"/><line x1="0" y1="0" x2="24" y2="0" stroke="#0a4a2a" stroke-width=".8"/></g><g transform="translate(22 26) rotate(-32)"><polygon points="0.0,-0.0 2.6,-2.7 5.2,-2.8 7.8,-5.9 10.4,-4.2 13.0,-7.0 15.6,-4.2 18.2,-5.9 20.8,-2.8 23.4,-2.7 26.0,0.0 23.4,2.7 20.8,2.8 18.2,5.9 15.6,4.2 13.0,7.0 10.4,4.2 7.8,5.9 5.2,2.8 2.6,2.7 0.0,0.0" fill="#128048"/><line x1="0" y1="0" x2="24" y2="0" stroke="#0a4a2a" stroke-width=".8"/></g><g transform="translate(22 26) rotate(-92)"><polygon points="0.0,-0.0 2.6,-2.7 5.2,-2.8 7.8,-5.9 10.4,-4.2 13.0,-7.0 15.6,-4.2 18.2,-5.9 20.8,-2.8 23.4,-2.7 26.0,0.0 23.4,2.7 20.8,2.8 18.2,5.9 15.6,4.2 13.0,7.0 10.4,4.2 7.8,5.9 5.2,2.8 2.6,2.7 0.0,0.0" fill="#0f7040"/><line x1="0" y1="0" x2="24" y2="0" stroke="#0a4a2a" stroke-width=".8"/></g><circle cx="19" cy="27" r="3.6" fill="#b3263a"/><circle cx="25.5" cy="27.5" r="3.6" fill="#b3263a"/><circle cx="22" cy="31.5" r="3.6" fill="#9e1f31"/><circle cx="17.9" cy="25.9" r=".9" fill="#fff" opacity=".7"/><circle cx="24.4" cy="26.4" r=".9" fill="#fff" opacity=".7"/></svg>
+                     <i class="nv-spark" style="--x:-30%;--y:6%;--s:13px;--d:0s"></i><i class="nv-spark" style="--x:-34%;--y:62%;--s:10px;--d:-1.1s"></i><i class="nv-spark" style="--x:104%;--y:2%;--s:11px;--d:-1.9s"></i>
+                 </span>
+                 <h1 class="mqb-brand-name font-impact uppercase">Mas que <span class="text-mqb-blue">Burgers</span></h1>
+                 <p class="mqb-brand-tag"><span class="nv-swap-off">Más sabor en cada bocado</span><span class="nv-swap-on">Felices Fiestas</span></p>
              </div>
          </div>
 
-        <nav id="category-nav" class="grid grid-cols-3 md:flex gap-2 w-full md:w-auto md:overflow-x-auto md:no-scrollbar pb-2 md:pb-0 items-stretch md:items-center">
+        <nav id="category-nav" class="no-scrollbar grid grid-cols-3 md:flex gap-2 w-full md:w-auto md:overflow-x-auto md:no-scrollbar pb-2 md:pb-0 items-stretch md:items-center">
              
-             <button class="category-btn active px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-gray-100 flex items-center justify-center text-center">Burgers</button>
+             <button class="category-btn active px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-gray-100 flex items-center justify-center text-center"><span class="mqb-cat-icon"><i class="fa-solid fa-burger"></i></span><span class="mqb-cat-label">Burgers</span></button>
              
-             <button class="category-btn bg-gray-50/50 px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-transparent text-gray-400 hover:bg-gray-100 flex items-center justify-center text-center">Para compartir</button>
+             <button class="category-btn bg-gray-50/50 px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-transparent text-gray-400 hover:bg-gray-100 flex items-center justify-center text-center"><span class="mqb-cat-icon"><i class="fa-solid fa-users"></i></span><span class="mqb-cat-label">Para compartir</span></button>
              
-             <button class="category-btn bg-gray-50/50 px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-transparent text-gray-400 hover:bg-gray-100 flex items-center justify-center text-center">Papas</button>
+             <button class="category-btn bg-gray-50/50 px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-transparent text-gray-400 hover:bg-gray-100 flex items-center justify-center text-center"><span class="mqb-cat-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M5 9.5l1.2-5.5h1.6L8.5 9.5zM9 9.5l.8-6.5h1.6L11 9.5zM12.5 9.5l.6-7h1.6l-.5 7zM16 9.5l1-5.5h1.6L18 9.5z"/><path d="M4.5 10.5h15l-1.6 10.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8z"/></svg></span><span class="mqb-cat-label">Papas</span></button>
              
-             <button class="category-btn bg-gray-50/50 px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-transparent text-gray-400 hover:bg-gray-100 flex items-center justify-center text-center">Kids</button>
+             <button class="category-btn bg-gray-50/50 px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-transparent text-gray-400 hover:bg-gray-100 flex items-center justify-center text-center"><span class="mqb-cat-icon"><i class="fa-solid fa-child"></i></span><span class="mqb-cat-label">Kids</span></button>
              
              <button id="bebidas-toggle" class="category-btn bg-gray-50/50 px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-transparent text-gray-400 hover:bg-gray-100 flex items-center justify-center gap-1 flex-shrink-0 text-center">
-                 Bebidas <i id="bebidas-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+                 <span class="mqb-cat-icon"><i class="fa-solid fa-martini-glass-empty"></i></span><span class="mqb-cat-label">Bebidas <i id="bebidas-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i></span>
              </button>
              
-             <button class="category-btn bg-gray-50/50 px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-transparent text-gray-400 hover:bg-gray-100 flex items-center justify-center text-center">Agregados</button>
-             
-             <button class="category-btn promo-btn col-start-2 md:col-start-auto px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border flex items-center justify-center gap-1.5 text-center">
-                 <i class="fa-solid fa-tag text-[10px]"></i> Promos
-             </button>
+             <button class="category-btn bg-gray-50/50 px-1 md:px-5 py-2 rounded-2xl whitespace-normal md:whitespace-nowrap text-[11px] sm:text-xs leading-tight font-black uppercase border border-transparent text-gray-400 hover:bg-gray-100 flex items-center justify-center text-center"><span class="mqb-cat-icon"><i class="fa-solid fa-plus"></i></span><span class="mqb-cat-label">Agregados</span></button>
              
          </nav>
          
@@ -622,28 +1110,51 @@
      </div>
  </header>
 
- <div class="bg-mqb-blue/5 border-b border-mqb-blue/10 py-3 px-4 text-center">
+ <div class="mqb-info-strip bg-mqb-blue/5 border-b border-mqb-blue/10 py-3 px-4 text-center">
      <p class="text-xs font-bold text-mqb-blue uppercase tracking-wider flex items-center justify-center gap-2">
          <i class="fa-solid fa-bell"></i> Menú digital: Elegí y pedíselo al mozo
      </p>
  </div>
 
  <!-- ── CARRUSEL HERO: APP DE PUNTOS + NUEVA SUCURSAL ── -->
- <div class="max-w-7xl mx-auto px-4 sm:px-8 mt-5">
+ <div class="mqb-hero-wrap max-w-7xl mx-auto px-4 sm:px-8 mt-5">
      <div id="mqb-hero-carousel" class="relative overflow-hidden">
          <div id="mqb-hero-track" class="flex transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" style="will-change:transform;">
 
-             <!-- SLIDE 1: NUEVA SUCURSAL EN SÁENZ PEÑA -->
+             <!-- SLIDE NAVIDEÑO (rojo, verde y blanco): visible solo con body.navidad -->
+             <div class="mqb-hero-slide mqb-fiestas-v2 nv-slide" aria-label="Saludo de Felices Fiestas - Más que Burgers">
+               <div class="mqb-fv2-outer" aria-hidden="true"></div>
+               <div class="mqb-fv2-inner" aria-hidden="true"></div>
+               <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="mqbBall" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff9aa2"/><stop offset=".45" stop-color="#c8303f"/><stop offset="1" stop-color="#6d0f1b"/></radialGradient></defs></svg>
+               <div class="mqb-fv2-lights" aria-hidden="true"></div>
+               <svg class="mqb-fv2-ball b1" viewBox="0 0 38 98" width="38" height="98" aria-hidden="true"><line x1="19.0" y1="0" x2="19.0" y2="58" stroke="#fff" stroke-opacity=".6"/><rect x="15.0" y="57" width="8" height="6" rx="1.5" fill="#e9eef0"/><circle cx="19.0" cy="79" r="17" fill="url(#mqbBall)"/><ellipse cx="13.05" cy="72.2" rx="3.74" ry="5.44" fill="#fff" opacity=".45" transform="rotate(35 13.05 72.2)"/></svg>
+               <svg class="mqb-fv2-ball b2" viewBox="0 0 28 132" width="28" height="132" aria-hidden="true"><line x1="14.0" y1="0" x2="14.0" y2="102" stroke="#fff" stroke-opacity=".6"/><rect x="10.0" y="101" width="8" height="6" rx="1.5" fill="#e9eef0"/><circle cx="14.0" cy="118" r="12" fill="url(#mqbBall)"/><ellipse cx="9.8" cy="113.2" rx="2.64" ry="3.84" fill="#fff" opacity=".45" transform="rotate(35 9.8 113.2)"/></svg>
+               <svg class="mqb-fv2-ball b3" viewBox="0 0 24 60" width="24" height="60" aria-hidden="true"><line x1="12.0" y1="0" x2="12.0" y2="34" stroke="#fff" stroke-opacity=".6"/><rect x="8.0" y="33" width="8" height="6" rx="1.5" fill="#e9eef0"/><circle cx="12.0" cy="48" r="10" fill="url(#mqbBall)"/><ellipse cx="8.5" cy="44.0" rx="2.2" ry="3.2" fill="#fff" opacity=".45" transform="rotate(35 8.5 44.0)"/></svg>
+               <div class="mqb-fv2-content">
+                 <div class="mqb-fv2-copy">
+                   <span class="mqb-fv2-eyebrow">NAVIDAD &amp; AÑO NUEVO</span>
+                   <h2 class="mqb-fv2-title">¡Felices Fiestas!</h2>
+                   <div class="mqb-fv2-rule" aria-hidden="true"><i></i><b>❄</b><i></i></div>
+                   <p class="mqb-fv2-text">Todo el equipo de Más que Burgers te desea una muy feliz Navidad y un gran Año Nuevo. ¡Gracias por compartir este año con nosotros!</p>
+                 </div>
+                 <div class="mqb-fv2-logo">
+                   <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" alt="Más que Burgers">
+                   <svg class="mqb-fv2-hat" viewBox="0 0 64 52" aria-hidden="true"><path d="M9 40 C10 20 24 7 41 8 C49 8.5 55 13 56 20 C52 17.5 47.5 18.5 45 22 C53 26 57 33 57 40 Z" fill="#c23a49"/><path d="M9 40 C10 28 16 17 26 11 C21 20 20 30 22 40 Z" fill="#a82d3b" opacity=".55"/><rect x="5" y="37" width="56" height="12" rx="6" fill="#fff" stroke="#e6e6e6"/><circle cx="54" cy="20" r="6.5" fill="#fff" stroke="#e6e6e6"/></svg>
+                 </div>
+               </div>
+             </div>
+
+             <!-- SLIDE NUEVA SUCURSAL (comentado temporalmente, para reactivar quitar la apertura y el cierre del comentario)
              <div class="mqb-hero-slide">
                  <div class="mqb-sucursal-card">
                     <div class="mqb-sucursal-overlay"></div>
 
-                    <!-- Logo insignia (igual que las piezas del diseñador) -->
+                    __ Logo insignia (igual que las piezas del diseñador) __
                     <div class="mqb-sucursal-logo">
                         <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" alt="Más que Burgers">
                     </div>
 
-                    <!-- Pin de ubicación rojo -->
+                    __ Pin de ubicación rojo __
                     <svg class="mqb-sucursal-pin" viewBox="0 0 60 76" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="pinGrad" x1="0" y1="0" x2="1" y2="1">
@@ -684,7 +1195,7 @@
                         </div>
                     </div>
 
-                    <!-- Cinta diagonal "Próximamente" -->
+                    __ Cinta diagonal "Próximamente" __
                     <div class="mqb-sucursal-ribbon-wrap">
                         <div class="mqb-sucursal-ribbon">
                             <span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span>
@@ -692,6 +1203,7 @@
                     </div>
                  </div>
              </div>
+             -->
             <!-- SLIDE 2: APP DE PUNTOS (comentado temporalmente, descomentar para reactivar) __
              <div class="mqb-hero-slide">
                  <div class="mqb-banner-fidelidad">
@@ -752,22 +1264,15 @@
          </div>
 
          <!-- Dots -->
-         <!--
-         <div id="mqb-hero-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
-             <button class="mqb-hero-dot active" data-slide="0" aria-label="Ir al slide 1"></button>
-             <button class="mqb-hero-dot" data-slide="1" aria-label="Ir al slide 2"></button>
-         </div>
-         -->
+         <div id="mqb-hero-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-20"></div>
 
          <!-- Flechas desktop -->
-         <!--
          <button id="mqb-hero-prev" aria-label="Anterior" class="hidden md:flex mqb-hero-arrow absolute left-4 top-1/2 -translate-y-1/2 z-20">
              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
          </button>
          <button id="mqb-hero-next" aria-label="Siguiente" class="hidden md:flex mqb-hero-arrow absolute right-4 top-1/2 -translate-y-1/2 z-20">
              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
          </button>
-         -->
      </div>
  </div>
 
@@ -807,6 +1312,7 @@
          </div>
 
          <div id="search-section">
+             <span class="nv-santa" aria-hidden="true"><svg viewBox="0 0 120 100"><g class="nv-wave"><rect x="97" y="62" width="16" height="42" rx="8" fill="#b3263a" transform="rotate(14 105 100)"/><circle cx="111" cy="58" r="9" fill="#fff" stroke="#e6e6e6" stroke-width="1"/><circle cx="102.5" cy="55" r="4" fill="#fff" stroke="#e6e6e6" stroke-width="1"/></g><rect x="10" y="90" width="22" height="14" rx="6" fill="#b3263a"/><circle cx="21" cy="90" r="9.5" fill="#fff" stroke="#e6e6e6" stroke-width="1"/><ellipse cx="62" cy="60" rx="24" ry="21" fill="#f7cfae"/><circle cx="45" cy="63" r="4.5" fill="#f09a86" opacity=".55"/><circle cx="79" cy="63" r="4.5" fill="#f09a86" opacity=".55"/><path d="M36 56 C33 78 42 100 62 100 C82 100 91 78 88 56 C80 62 72 66 62 66 C52 66 44 62 36 56 Z" fill="#fff" stroke="#e6e6e6" stroke-width="1"/><path d="M62 67 C56 60 45 62 43 69 C47 76 58 74 62 70 C66 74 77 76 81 69 C79 62 68 60 62 67 Z" fill="#fff" stroke="#e6e6e6" stroke-width="1"/><circle cx="62" cy="63" r="5" fill="#ee9784"/><path d="M49 56 Q53 51.5 57 56" fill="none" stroke="#3b2a22" stroke-width="2.2" stroke-linecap="round"/><path d="M67 56 Q71 51.5 75 56" fill="none" stroke="#3b2a22" stroke-width="2.2" stroke-linecap="round"/><path d="M32 40 C31 18 50 3 72 5 C85 6 95 14 99 27 C93 23 87 24 83 29 C91 33 93 39 93 42 Z" fill="#c23a49"/><path d="M32 40 C32 26 40 14 52 8 C46 18 45 30 47 40 Z" fill="#a82d3b" opacity=".55"/><rect x="27" y="33" width="70" height="14" rx="7" fill="#fff" stroke="#e6e6e6" stroke-width="1"/><circle cx="99" cy="28" r="7.5" fill="#fff" stroke="#e6e6e6" stroke-width="1"/></svg></span>
              <div class="relative flex items-center">
                  <div class="absolute left-5 pointer-events-none">
                      <i id="search-icon" class="fa-solid fa-magnifying-glass text-gray-400 text-base transition-colors duration-200"></i>
@@ -833,10 +1339,11 @@
  </main>
 
 <footer class="bg-gray-50 border-t border-gray-100 py-12 sm:py-16 px-4">
+ <div class="nv-garland nv-garland-footer" aria-hidden="true"></div>
  <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12 items-center text-center md:text-left">
      <div class="space-y-3">
          <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" alt="Logo" class="w-16 sm:w-20 mx-auto md:mx-0 grayscale opacity-40">
-         <p class="text-[11px] text-gray-400 uppercase tracking-wider font-semibold italic">Más sabor en cada bocado</p>
+         <p class="nv-footer-tag text-[11px] text-gray-400 uppercase tracking-wider font-semibold italic"><span class="nv-swap-off">Más sabor en cada bocado</span><span class="nv-swap-on">Felices Fiestas</span></p>
      </div>
      <div class="space-y-2">
          <h5 class="font-bold text-sm uppercase tracking-widest text-mqb-blue">
@@ -983,7 +1490,7 @@
         const trimmed = query.trim();
         const norm = normalize(trimmed);
         let visible = 0;
-        const catActiva = (typeof categoriaActiva !== 'undefined' ? categoriaActiva : '').toLowerCase();
+        const catActiva = window.mqbScrollMode ? '' : (typeof categoriaActiva !== 'undefined' ? categoriaActiva : '').toLowerCase();
 
         cards.forEach(card => {
             const name = normalize(card.getAttribute('data-name') || '');
@@ -1002,6 +1509,7 @@
             }
         });
 
+        productsGrid.querySelectorAll('[data-cat-heading]').forEach(h => { h.style.display = (window.mqbScrollMode && !norm) ? '' : 'none'; });
         noResults.classList.toggle('hidden', visible > 0 || !norm);
         if (norm) {
             resultsCount.style.display = 'block';
@@ -1038,13 +1546,27 @@
     const track = document.getElementById('mqb-hero-track');
     if (!track) return;
     const wrapper = document.getElementById('mqb-hero-carousel');
-    const slides = track.querySelectorAll('.mqb-hero-slide');
-    const dots = document.querySelectorAll('#mqb-hero-dots .mqb-hero-dot');
+    // Solo cuentan los slides visibles (el navideño se oculta fuera de las fiestas)
+    const slides = Array.from(track.querySelectorAll('.mqb-hero-slide'))
+        .filter(function (s) { return getComputedStyle(s).display !== 'none'; });
+    const dotsBox = document.getElementById('mqb-hero-dots');
+    const dots = slides.map(function (_, i) {
+        const d = document.createElement('button');
+        d.className = 'mqb-hero-dot' + (i === 0 ? ' active' : '');
+        d.setAttribute('aria-label', 'Ir al slide ' + (i + 1));
+        dotsBox.appendChild(d);
+        return d;
+    });
     const prevBtn = document.getElementById('mqb-hero-prev');
     const nextBtn = document.getElementById('mqb-hero-next');
     const total = slides.length;
     let current = 0;
     let timer = null;
+
+    if (total < 2) {
+        [dotsBox, prevBtn, nextBtn].forEach(function (el) { if (el) el.style.display = 'none'; });
+        return;
+    }
 
     function goTo(index) {
         current = (index + total) % total;
