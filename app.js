@@ -16,13 +16,23 @@ async function cargarDatos() {
         menuData = dataRaw.filter(producto => producto.disponible !== false);
         
         renderTodo();
-        mostrarCategoria("Burgers");
+        aplicarIconosCategorias();
+        aplicarModo();
     } catch (error) {
         console.error("Error cargando el menú:", error);
     }
 }
 
 // ─────────────────────────────────────────────
+// Badge "Nuevo": el texto sale de "badge_nuevo" en menu.json (true = "Nuevo")
+function badgeNuevoHTML(texto, extraClase = '') {
+    if (!texto) return '';
+    const t = (texto === true ? 'Nuevo' : String(texto).trim());
+    if (!t) return '';
+    const safe = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return `<span class="badge-nuevo ${extraClase}">${safe}</span>`;
+}
+
 // Render ÚNICO de todas las cards
 // ─────────────────────────────────────────────
 function renderTodo() {
@@ -53,6 +63,7 @@ function renderTodo() {
 
     // Cards normales (no destacadas)
     const fragment = document.createDocumentFragment();
+    const cardsPorCat = {};
 
     menuData.filter(p => !p.destacado).forEach(producto => {
         const cat        = producto.categoria;
@@ -63,38 +74,61 @@ function renderTodo() {
         card.setAttribute('data-name',     producto.nombre);
         card.setAttribute('data-desc',     producto.descripcion);
         card.style.display = "none";
-        card.className = "group bg-white p-4 rounded-[2.5rem] border border-gray-100 shadow-sm hover:shadow-xl hover:border-mqb-blue/20 transition-all duration-500";
+        // Card vertical (foto grande arriba, texto abajo) en mobile y PC.
+        card.className = "group relative bg-white p-3 rounded-3xl border border-gray-100 hover:border-mqb-blue/25 hover:shadow-lg transition-all duration-300";
+
+        // Productos recortados (bebidas, agregados) se ven completos; el resto llena el cuadro
+        const imgClase = CATS_SIN_OPTIMIZAR.includes(cat.toLowerCase()) ? 'object-contain p-2' : 'object-cover';
+        const precioFmt = producto.precio.toLocaleString('es-AR');
+        const precioHTML = producto.precioAnterior
+            ? `<div class="flex items-baseline gap-2">
+                    <span class="font-impact text-2xl text-red-600 leading-none">$${precioFmt}</span>
+                    <span class="text-xs text-gray-400 line-through font-impact">$${producto.precioAnterior.toLocaleString('es-AR')}</span>
+               </div>`
+            : `<span class="nv-price font-impact text-2xl leading-none">$${precioFmt}</span>`;
 
         card.innerHTML = `
-            <div class="relative aspect-video rounded-[2rem] overflow-hidden bg-gray-100 mb-6 cursor-pointer" onclick="openModal('${producto.imagen}', '${nombreSafe}')">
-                <img src="${imgUrl(producto.imagen, cat)}" alt="${producto.nombre}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+            <span class="nv-card-hat" aria-hidden="true"></span>
+            <span class="nv-card-holly" aria-hidden="true"></span>
+            <div class="relative aspect-[4/3] mb-3 rounded-2xl overflow-hidden bg-gray-50 cursor-pointer" onclick="openModal('${producto.imagen}', '${nombreSafe}')">
+                <img src="${imgUrl(producto.imagen, cat)}" alt="${producto.nombre}" loading="lazy" decoding="async" class="w-full h-full ${imgClase} group-hover:scale-105 transition-transform duration-500">
                 ${producto.sumaPuntos ? `
-                <div class="absolute top-3 left-3 z-10">
-                    <span class="bg-[#014926] text-white text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-wider shadow-lg flex items-center gap-1.5">
-                        <i class="fa-solid fa-star text-[9px]" style="color:#a3f0c4;"></i> Suma puntos
+                <div class="absolute top-2 left-2 z-10">
+                    <span class="bg-[#014926] text-white text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-[9px]" style="color:#a3f0c4;"></i>
+                        Suma puntos
                     </span>
                 </div>` : ''}
+                ${producto.navideno ? `
+                <div class="nv-badge absolute bottom-2 left-2 z-10"><span><i class="fa-solid fa-gift"></i>Navideño</span></div>` : ''}
             </div>
-            <div class="px-2 space-y-3">
-                <div class="flex justify-between items-center">
-                    <h4 data-card-title class="font-impact text-2xl uppercase italic text-mqb-blue">${producto.nombre}</h4>
-                    ${producto.precioAnterior ? 
-                        `<div class="flex flex-col items-end leading-tight">
-                            <span class="text-sm text-gray-400 line-through font-impact">$${producto.precioAnterior.toLocaleString('es-AR')}</span>
-                            <span class="font-impact text-2xl text-red-600 leading-none">$${producto.precio.toLocaleString('es-AR')}</span>
-                        </div>` 
-                        : 
-                        `<span class="font-impact text-2xl">$${producto.precio.toLocaleString('es-AR')}</span>`
-                    }
+            <div class="px-1 pb-1 space-y-2">
+                <div class="space-y-1">
+                    ${badgeNuevoHTML(producto.badge_nuevo)}
+                    <h4 data-card-title class="font-impact text-xl uppercase leading-tight text-mqb-blue">${producto.nombre}</h4>
+                    <p data-card-desc class="text-sm text-gray-600 font-medium leading-snug">${producto.descripcion}</p>
                 </div>
-                <p data-card-desc class="text-sm text-gray-700 font-medium leading-snug">${producto.descripcion}</p>
-                <div class="pt-2 border-t border-gray-50 flex justify-between items-center">
-                    <span class="text-[10px] font-black uppercase text-gray-300 tracking-widest italic">Mas que Burgers</span>
-                    <i class="fa-solid fa-burger text-gray-100 text-xl"></i>
-                </div>
+                <div>${precioHTML}</div>
             </div>
         `;
-        fragment.appendChild(card);
+        const key = cat.toLowerCase();
+        if (!cardsPorCat[key]) cardsPorCat[key] = { label: cat, cards: [] };
+        cardsPorCat[key].cards.push(card);
+    });
+
+    // Orden de secciones = orden de los botones del menú; las extras van al final
+    const orden = ordenCategorias();
+    Object.keys(cardsPorCat).forEach(k => { if (!orden.includes(k)) orden.push(k); });
+    orden.forEach(key => {
+        const grupo = cardsPorCat[key];
+        if (!grupo) return;
+        const h = document.createElement('div');
+        h.setAttribute('data-cat-heading', key);
+        h.className = 'col-span-full flex items-center gap-4 pt-4';
+        h.style.display = 'none';
+        h.innerHTML = `<h2 class="font-impact text-4xl text-mqb-blue tracking-tight uppercase italic">${grupo.label}</h2><div class="h-px flex-1 bg-mqb-blue opacity-10"></div>`;
+        fragment.appendChild(h);
+        grupo.cards.forEach(c => fragment.appendChild(c));
     });
 
     menuGrid.appendChild(fragment);
@@ -190,6 +224,7 @@ function buildSlideHTML(grupo, slideIdx) {
                     <span class="oferta-event-pill text-white text-[10px] font-black px-3 py-1.5 rounded-md uppercase tracking-widest shadow-md flex items-center gap-1.5 w-fit">
                         Día de la Hamburguesa
                     </span>
+                    ${badgeNuevoHTML(simple.badge_nuevo || (doble && doble.badge_nuevo), 'badge-nuevo--slide')}
                 </div>
 
                 <h3 class="font-impact text-[2.8rem] sm:text-5xl uppercase leading-none tracking-tight text-white mb-2 drop-shadow-lg"
@@ -351,6 +386,7 @@ function montarCarouselGlobal(grupos) {
 // Cambio de categoría: show/hide + scroll arriba
 // ─────────────────────────────────────────────
 function mostrarCategoria(categoria) {
+    if (modoScroll()) { irASeccion(categoria); return; }
     if (categoriaActiva.toLowerCase() === categoria.toLowerCase()) return;
     categoriaActiva = categoria;
 
@@ -406,6 +442,9 @@ function imgUrlFeatured(url, categoria) {
 let botonActivo = null;
 
 function activarBoton(btn) {
+    // Mobile: si se elige una sub-categoría de Bebidas, resalta el botón Bebidas
+    const bebToggle = document.getElementById('bebidas-toggle');
+    if (bebToggle) bebToggle.classList.toggle('mqb-parent-active', btn.classList.contains('sub-btn'));
     if (botonActivo && botonActivo !== btn) {
         botonActivo.classList.remove('active');
         botonActivo.classList.add('bg-gray-50/50', 'text-gray-400', 'border-transparent');
@@ -413,6 +452,19 @@ function activarBoton(btn) {
     btn.classList.add('active');
     btn.classList.remove('bg-gray-50/50', 'text-gray-400', 'border-transparent');
     botonActivo = btn;
+    centrarPillMobile(btn);
+}
+
+// Mobile: centra la pill activa en la barra de categorías (scroll horizontal)
+function centrarPillMobile(btn) {
+    const nav = document.getElementById('category-nav');
+    if (!nav) return;
+    const target = btn.closest('#category-nav') ? btn : document.getElementById('bebidas-toggle');
+    if (!target) return;
+    const nr = nav.getBoundingClientRect();
+    const br = target.getBoundingClientRect();
+    const left = nav.scrollLeft + (br.left - nr.left) - (nav.clientWidth - br.width) / 2;
+    nav.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
 }
 
 // ─────────────────────────────────────────────
@@ -426,6 +478,9 @@ function initDropdown() {
     const chevron  = document.getElementById('bebidas-chevron');
 
     if (!toggle || !dropdown) return;
+
+    // Lo movemos al body para que position:fixed use siempre el viewport
+    document.body.appendChild(dropdown);
 
     let isOpen = false;
 
@@ -481,11 +536,11 @@ function initDropdown() {
 // Scroll automático al título en mobile
 // ─────────────────────────────────────────────
 function scrollToSectionTitleMobile() {
-    if (window.innerWidth >= 768) return;
+    if (window.innerWidth >= 768 || modoScroll()) return;
     const title = document.getElementById('section-title');
     if (!title) return;
     setTimeout(() => {
-        const headerH = document.querySelector('header')?.offsetHeight ?? 72;
+        const headerH = (document.getElementById('mqb-cat-bar') || document.querySelector('header'))?.offsetHeight ?? 72;
         const y = title.getBoundingClientRect().top + window.scrollY - headerH - 12;
         window.scrollTo({ top: y, behavior: 'smooth' });
     }, 60);
@@ -649,10 +704,278 @@ window.closePromoModal = () => {
 };
 
 // ─────────────────────────────────────────────
+// Layout mobile estilo app:
+//   header (marca + buscador) → banners → categorías (sticky)
+// En PC todo vuelve a su lugar original.
+// ─────────────────────────────────────────────
+function initMobileLayout() {
+    const nav    = document.getElementById('category-nav');
+    const search = document.getElementById('search-section');
+    const inner  = document.querySelector('.mqb-header-inner');
+    const main   = document.querySelector('main');
+    const noRes  = document.getElementById('no-results');
+    if (!nav || !search || !inner || !main || !noRes) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'mqb-cat-bar';
+    main.parentNode.insertBefore(bar, main);
+
+    // Categorías: siempre debajo de los banners (mobile y PC).
+    // Buscador: en mobile va en el header; en PC queda debajo de las categorías.
+    const mq = window.matchMedia('(max-width: 767px)');
+
+    function apply() {
+        if (nav.parentNode !== bar) bar.appendChild(nav);
+        if (mq.matches) {
+            if (search.parentNode !== inner) inner.appendChild(search);
+        } else {
+            if (search.parentNode !== noRes.parentNode) noRes.parentNode.insertBefore(search, noRes);
+        }
+    }
+
+    apply();
+    if (mq.addEventListener) mq.addEventListener('change', apply);
+    else mq.addListener(apply);
+
+    // Pista visual de scroll horizontal: degradé + flecha en el borde con más contenido
+    function actualizarPistaScroll() {
+        const max = nav.scrollWidth - nav.clientWidth;
+        bar.classList.toggle('mqb-can-scroll-right', nav.scrollLeft < max - 4);
+        bar.classList.toggle('mqb-can-scroll-left',  nav.scrollLeft > 4);
+    }
+    // Tocar la flecha (degradé de los bordes) desplaza las categorías
+    bar.addEventListener('click', e => {
+        if (e.target !== bar) return;
+        const r = bar.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const paso = nav.clientWidth * 0.7;
+        if (x > r.width - 46 && bar.classList.contains('mqb-can-scroll-right')) nav.scrollBy({ left: paso, behavior: 'smooth' });
+        else if (x < 46 && bar.classList.contains('mqb-can-scroll-left'))        nav.scrollBy({ left: -paso, behavior: 'smooth' });
+    });
+    nav.addEventListener('scroll', actualizarPistaScroll, { passive: true });
+    window.addEventListener('resize', actualizarPistaScroll);
+    window.addEventListener('load', actualizarPistaScroll);
+    setTimeout(actualizarPistaScroll, 300);
+
+    // Mini "empujoncito": la primera vez que la barra aparece en pantalla (mobile),
+    // se desplaza un poco y vuelve, para mostrar que se puede deslizar.
+    try {
+        if ('IntersectionObserver' in window
+            && !sessionStorage.getItem('mqbNudgeCats')
+            && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const io = new IntersectionObserver(entries => {
+                if (!entries.some(e => e.isIntersecting)) return;
+                io.disconnect();
+                if (!mq.matches || nav.scrollWidth <= nav.clientWidth + 4 || nav.scrollLeft > 0) return;
+                sessionStorage.setItem('mqbNudgeCats', '1');
+                setTimeout(() => {
+                    nav.scrollTo({ left: 56, behavior: 'smooth' });
+                    setTimeout(() => nav.scrollTo({ left: 0, behavior: 'smooth' }), 650);
+                }, 400);
+            }, { threshold: 0.6 });
+            io.observe(bar);
+        }
+    } catch (e) { /* sessionStorage no disponible: sin nudge */ }
+}
+
+// ─────────────────────────────────────────────
+// Iconos de categoría con foto (mobile)
+// Prioridad: ICONOS_CATEGORIA → campo "iconoCategoria" de un
+// producto de esa categoría → imagen del primer producto.
+// Si no hay imagen, queda el ícono de Font Awesome.
+// ─────────────────────────────────────────────
+const ICONOS_CATEGORIA = {
+    'burgers': 'https://res.cloudinary.com/dl2tftoum/image/upload/v1771375253/u676h7nh4dzokypxengm.webp',
+     'papas':   'https://res.cloudinary.com/dl2tftoum/image/upload/v1771211990/lwurul1tnm1tkx3uieoz.webp',
+    'bebidas':   'https://res.cloudinary.com/dloroyhev/image/upload/v1796269230/lcqziz7qughwwp4d8juj.webp',
+    'agregados':   'https://res.cloudinary.com/dloroyhev/image/upload/v1796269585/b8d105d42sblp30vvsmu.webp',
+    'para compartir':   'https://res.cloudinary.com/dl2tftoum/image/upload/v1792796356/ugbfwfqwj3dn1ynjjkpa.webp',
+};
+
+function imgUrlIcono(url, categoria) {
+    if (!url || !url.includes('res.cloudinary.com')) return url;
+    if (CATS_SIN_OPTIMIZAR.includes((categoria || '').toLowerCase())) return url;
+    return url.replace('/upload/', '/upload/w_140,h_140,c_fill,g_auto,q_auto,f_auto/');
+}
+
+function urlIconoDeCategoria(key) {
+    if (ICONOS_CATEGORIA[key]) return { url: ICONOS_CATEGORIA[key], contain: false };
+    const prods = menuData.filter(p => p.categoria.toLowerCase() === key);
+    const conIcono = prods.find(p => p.iconoCategoria);
+    if (conIcono) return { url: conIcono.iconoCategoria, contain: false };
+    const conImg = prods.find(p => p.imagen);
+    if (!conImg) return null;
+    return {
+        url: imgUrlIcono(conImg.imagen, conImg.categoria),
+        contain: CATS_SIN_OPTIMIZAR.includes(key)
+    };
+}
+
+function aplicarIconosCategorias() {
+    const nav = document.getElementById('category-nav');
+    if (!nav) return;
+    nav.querySelectorAll('.category-btn').forEach(btn => {
+        let key = textoBtn(btn);
+        if (btn.id === 'bebidas-toggle') {
+            const subs = Array.from(document.querySelectorAll('#bebidas-dropdown .sub-btn')).map(textoBtn);
+            key = ICONOS_CATEGORIA['bebidas']
+                ? 'bebidas'
+                : (subs.find(k => menuData.some(p => p.categoria.toLowerCase() === k)) || '');
+        }
+        const info = key ? urlIconoDeCategoria(key) : null;
+        const span = btn.querySelector('.mqb-cat-icon');
+        if (!info || !span) return;
+
+        const fallback = span.innerHTML;
+        const img = new Image();
+        img.alt = '';
+        // Sin loading='lazy': una imagen que aún no está en el DOM nunca se descargaría
+        img.decoding = 'async';
+        img.draggable = false;
+        img.onload = () => {
+            span.innerHTML = '';
+            span.appendChild(img);
+            span.classList.add('has-img');
+            if (info.contain) span.classList.add('img-contain');
+        };
+        img.onerror = () => { span.innerHTML = fallback; };
+        img.src = info.url;
+    });
+}
+
+// ─────────────────────────────────────────────
+// Modo "una sola página" (mobile): todas las categorías en
+// secciones seguidas + scroll-spy que marca la categoría activa.
+// En PC se mantiene el modo pestañas.
+// ─────────────────────────────────────────────
+// 'all' = siempre activo (mobile y PC). Para volver al modo pestañas en PC: '(max-width: 767px)'
+const mqScroll = window.matchMedia('all');
+const modoScroll = () => mqScroll.matches;
+let scrollLock = false;
+let scrollLockTimer = null;
+let spyTicking = false;
+let botonPorCat = null;
+
+function textoBtn(b) { return b.innerText.trim().toLowerCase(); }
+
+function ordenCategorias() {
+    const out = [];
+    const nav = document.getElementById('category-nav');
+    if (!nav) return out;
+    nav.querySelectorAll('.category-btn').forEach(b => {
+        if (b.id === 'bebidas-toggle') {
+            document.querySelectorAll('#bebidas-dropdown .sub-btn').forEach(s => out.push(textoBtn(s)));
+        } else {
+            out.push(textoBtn(b));
+        }
+    });
+    return out;
+}
+
+function getBotonPorCat() {
+    if (botonPorCat) return botonPorCat;
+    botonPorCat = {};
+    document.querySelectorAll('#category-nav .category-btn:not(#bebidas-toggle), #bebidas-dropdown .sub-btn')
+        .forEach(b => { botonPorCat[textoBtn(b)] = b; });
+    return botonPorCat;
+}
+
+function alturaBarra() {
+    const bar = document.getElementById('mqb-cat-bar');
+    return bar ? bar.offsetHeight : 0;
+}
+
+function marcarActiva(key) {
+    const btn = getBotonPorCat()[key];
+    if (!btn) return;
+    const head = menuGrid.querySelector(`[data-cat-heading="${CSS.escape(key)}"]`);
+    categoriaActiva = head ? head.querySelector('h2').innerText : btn.innerText.trim();
+    activarBoton(btn);
+}
+
+function bloquearSpy(ms) {
+    scrollLock = true;
+    clearTimeout(scrollLockTimer);
+    scrollLockTimer = setTimeout(() => { scrollLock = false; }, ms);
+}
+
+function irASeccion(categoria) {
+    const key = categoria.trim().toLowerCase();
+
+    // Si había una búsqueda activa, la limpiamos para volver a mostrar todo
+    const si = document.getElementById('search-input');
+    if (si && si.value) { si.value = ''; si.dispatchEvent(new Event('input')); }
+
+    let y = null;
+    const head = menuGrid.querySelector(`[data-cat-heading="${CSS.escape(key)}"]`);
+    if (head) {
+        y = head.getBoundingClientRect().top + window.scrollY - alturaBarra() - 8;
+    }
+    if (y === null) return;
+
+    marcarActiva(key);
+    bloquearSpy(150);
+    // 'instant' ignora el scroll-smooth global del <html> → salto directo, sin recorrer la página
+    window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+}
+
+function actualizarSpy() {
+    spyTicking = false;
+    if (!modoScroll() || scrollLock) return;
+    const heads = Array.from(menuGrid.querySelectorAll('[data-cat-heading]')).filter(h => h.offsetParent !== null);
+    if (!heads.length) return;
+    const linea = alturaBarra() + 24;
+    let actual = heads[0];
+    for (const h of heads) {
+        if (h.getBoundingClientRect().top <= linea) actual = h; else break;
+    }
+    const key = actual.dataset.catHeading;
+    if (key !== categoriaActiva.toLowerCase()) marcarActiva(key);
+}
+
+function aplicarModo() {
+    const scroll = modoScroll();
+    window.mqbScrollMode = scroll;
+    const titleRow = sectionTitle ? sectionTitle.parentElement : null;
+    menuGrid.querySelectorAll('[data-cat-heading]').forEach(h => { h.style.display = scroll ? '' : 'none'; });
+    if (titleRow) titleRow.style.display = scroll ? 'none' : '';
+
+    const si = document.getElementById('search-input');
+    if (scroll) {
+        menuGrid.querySelectorAll('[data-category]').forEach(c => { c.style.display = ''; });
+        menuGrid.querySelectorAll('[data-empty-cat]').forEach(m => { m.style.display = 'none'; });
+        if (si && si.value) si.dispatchEvent(new Event('input'));
+        actualizarSpy();
+    } else {
+        const previa = categoriaActiva || 'Burgers';
+        categoriaActiva = '';
+        mostrarCategoria(previa);
+    }
+}
+
+function initScrollSpy() {
+    const onScroll = () => {
+        if (spyTicking) return;
+        spyTicking = true;
+        requestAnimationFrame(actualizarSpy);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    // Si la persona scrollea a mano, el spy vuelve a funcionar enseguida
+    const liberar = () => { scrollLock = false; };
+    window.addEventListener('touchstart', liberar, { passive: true });
+    window.addEventListener('wheel', liberar, { passive: true });
+    window.addEventListener('scrollend', liberar);
+    if (mqScroll.addEventListener) mqScroll.addEventListener('change', aplicarModo);
+    else mqScroll.addListener(aplicarModo);
+}
+
+// ─────────────────────────────────────────────
 // Init
 // ─────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     botonActivo = document.querySelector('.category-btn.active') || null;
+    initMobileLayout();
+    initScrollSpy();
     initDropdown();
     initCategoryButtons();
     cargarDatos();
