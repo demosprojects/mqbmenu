@@ -248,7 +248,7 @@
     "categoria": "Papas",
     "imagen": "https://res.cloudinary.com/dloroyhev/image/upload/v1796515454/fzrit5fhabiyq5dfizou.webp",
     "destacado": false,
-    "disponible": true
+    "disponible": false
   },
   {
     "nombre": "Papas cheddar",
