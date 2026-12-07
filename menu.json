@@ -308,12 +308,30 @@
     "destacado": false,
     "disponible": true
   },
-  {
+   {
     "nombre": "Sobre de papas",
     "descripcion": "Sobre de papas",
     "precio": 2500,
     "categoria": "Papas",
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1779418342/alvc8aqdqk3eyflxizmo.webp",
+    "destacado": false,
+    "disponible": true
+  },
+   {
+    "nombre": "Sobre de nuggets",
+    "descripcion": "Sobre de nuggets",
+    "precio": 2500,
+    "categoria": "Papas",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1792105020/u24avpbrsaiowcise06c.webp",
+    "destacado": false,
+    "disponible": true
+  },
+    {
+    "nombre": "Sobre de boniato",
+    "descripcion": "Sobre de boniato",
+    "precio": 2500,
+    "categoria": "Papas",
+    "imagen": "https://res.cloudinary.com/dloroyhev/image/upload/v1796518261/frkbun1br4x4dwcflkdl.webp",
     "destacado": false,
     "disponible": true
   },
