@@ -1,44 +1,4 @@
 [
-
-  {
-    "nombre": "Tasty Crema",
-    "descripcion": "Pan, doble carne, doble cheddar, lechuga, tomate, pileta de crema y papas fritas",
-    "precio": 15500,
-    "categoria": "Burgers",
-    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796664079/cnd0r6ix9hacqflbj5gz.webp",
-    "destacado": false,
-    "disponible": true,
-     "badge_nuevo": "¡probalo hoy!"
-  },
-  
- {
-    "nombre": "Tasty Cheddar",
-    "descripcion": "Pan, doble carne, doble cheddar, pileta de cheddar, papas fritas y lluvia de bacon",
-    "precio": 15500,
-    "categoria": "Burgers",
-    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796666057/xlyosdrejgb8slbkgqf2.webp",
-    "destacado": false,
-    "disponible": true,
-       "badge_nuevo": "¡probalo hoy!"
-  },
-  {
-    "nombre": "Nueva Clasica simple",
-    "descripcion": "Pan, salsa ranch, tomate, lechuga cheddar x2, carne, pepinos",
-    "precio": 10500,
-    "categoria": "Burgers",
-    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796664695/hdsjxwggtrhikw6eldao.webp",
-    "destacado": false,
-       "badge_nuevo": "¡probalo hoy!"
-  },
-  {
-    "nombre": "Nueva Clasica doble",
-    "descripcion": "Pan, salsa ranch, tomate, lechuga cheddar x2, doble carne, pepinos",
-    "precio": 12500,
-    "categoria": "Burgers",
-    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796664695/hdsjxwggtrhikw6eldao.webp",
-    "destacado": false,
-       "badge_nuevo": "¡probalo hoy!"
-  },
   {
     "nombre": "American simple",
     "descripcion": "Pan, mayonesa, carne, cheddar, cebolla caramelizada, bacon, lechuga",
@@ -55,7 +15,6 @@
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771375253/u676h7nh4dzokypxengm.webp",
     "destacado": false
   },
- 
   {
     "nombre": "Bangkok Simple",
     "descripcion": "Pan, mayonesa, carne, mostaza, cheddar y cebolla salteada",
@@ -81,7 +40,7 @@
     "categoria": "Burgers",
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771375445/nvantenumshyeqd2b4um.webp",
     "destacado": false,
-"disponible": false
+    "disponible": false
   },
   {
     "nombre": "Berlín doble",
@@ -90,7 +49,7 @@
     "categoria": "Burgers",
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771375445/nvantenumshyeqd2b4um.webp",
     "destacado": false,
-"disponible": false
+    "disponible": false
   },
   {
     "nombre": "Blue simple",
@@ -135,10 +94,6 @@
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771375692/brqisevanmuk6epxxvqc.webp",
     "destacado": false
   },
-
-
-
-
   {
     "nombre": "Criolla Simple",
     "descripcion": "Pan, mayonesa, lechuga, tomate, carne, mozzarella, huevo, Salsa Criolla",
@@ -157,8 +112,6 @@
     "destacado": false,
     "disponible": false
   },
-  
-
   {
     "nombre": "La 10 doble",
     "descripcion": "Pan, Mayonesa, Doble carne, cheddar x4, bacon x2 y huevo",
@@ -168,8 +121,44 @@
     "destacado": false,
     "disponible": true
   },
-
-
+  {
+    "nombre": "Nueva Clasica simple",
+    "descripcion": "Pan, salsa ranch, tomate, lechuga cheddar x2, carne, pepinos",
+    "precio": 10500,
+    "categoria": "Burgers",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796664695/hdsjxwggtrhikw6eldao.webp",
+    "destacado": false,
+    "badge_nuevo": "¡probalo hoy!"
+  },
+  {
+    "nombre": "Nueva Clasica doble",
+    "descripcion": "Pan, salsa ranch, tomate, lechuga cheddar x2, doble carne, pepinos",
+    "precio": 12500,
+    "categoria": "Burgers",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796664695/hdsjxwggtrhikw6eldao.webp",
+    "destacado": false,
+    "badge_nuevo": "¡probalo hoy!"
+  },
+  {
+    "nombre": "Tasty Cheddar",
+    "descripcion": "Pan, doble carne, doble cheddar, pileta de cheddar, papas fritas y lluvia de bacon",
+    "precio": 15500,
+    "categoria": "Burgers",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796666057/xlyosdrejgb8slbkgqf2.webp",
+    "destacado": false,
+    "disponible": true,
+    "badge_nuevo": "¡probalo hoy!"
+  },
+  {
+    "nombre": "Tasty Crema",
+    "descripcion": "Pan, doble carne, doble cheddar, lechuga, tomate, pileta de crema picante y papas fritas",
+    "precio": 15500,
+    "categoria": "Burgers",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796664079/cnd0r6ix9hacqflbj5gz.webp",
+    "destacado": false,
+    "disponible": true,
+    "badge_nuevo": "¡probalo hoy!"
+  },
   {
     "nombre": "Yankee doble",
     "descripcion": "Pan, mayonesa, doble carne, doble cheddar, bacon.",
@@ -179,7 +168,6 @@
     "destacado": false,
     "disponible": true
   },
-  
   {
     "nombre": "Yankee triple",
     "descripcion": "Pan, mayonesa, triple carne, doble cheddar, bacon.",
@@ -188,8 +176,6 @@
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771375550/dnscdxhybleudjhrlyvp.webp",
     "destacado": false
   },
-  
-
   {
     "nombre": "Balde de Minis",
     "descripcion": "Balde de 8 mini burgers de pan, carne y chedar, papas fritas y un toping de aderezo.",
@@ -207,8 +193,6 @@
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771212698/q2gcsdytm9uu3akerwuf.webp",
     "destacado": false
   },
- 
-
   {
     "nombre": "Pollo frito 12 piezas",
     "descripcion": "Doce piezas de pollo frito, un toping de mayonesa, un toping de ketchup y papas.",
@@ -225,7 +209,7 @@
     "categoria": "Para compartir",
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796663487/ijp5kwyzb3z2nnvg04so.webp",
     "destacado": false,
-      "badge_nuevo": "¡probalo hoy!"
+    "badge_nuevo": "¡probalo hoy!"
   },
   {
     "nombre": "Pollo frito 6 piezas",
@@ -310,25 +294,7 @@
     "destacado": false,
     "disponible": true
   },
-   {
-    "nombre": "Sobre de papas",
-    "descripcion": "Sobre de papas",
-    "precio": 2500,
-    "categoria": "Papas",
-    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1779418342/alvc8aqdqk3eyflxizmo.webp",
-    "destacado": false,
-    "disponible": true
-  },
-   {
-    "nombre": "Sobre de nuggets",
-    "descripcion": "Sobre de nuggets",
-    "precio": 2500,
-    "categoria": "Papas",
-    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1792105020/u24avpbrsaiowcise06c.webp",
-    "destacado": false,
-    "disponible": true
-  },
-    {
+  {
     "nombre": "Sobre de boniato",
     "descripcion": "Sobre de boniato",
     "precio": 2500,
@@ -337,7 +303,24 @@
     "destacado": false,
     "disponible": true
   },
- 
+  {
+    "nombre": "Sobre de nuggets",
+    "descripcion": "Sobre de nuggets",
+    "precio": 2500,
+    "categoria": "Papas",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1792105020/u24avpbrsaiowcise06c.webp",
+    "destacado": false,
+    "disponible": true
+  },
+  {
+    "nombre": "Sobre de papas",
+    "descripcion": "Sobre de papas",
+    "precio": 2500,
+    "categoria": "Papas",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1779418342/alvc8aqdqk3eyflxizmo.webp",
+    "destacado": false,
+    "disponible": true
+  },
   {
     "nombre": "burger con papas y lata de Coca Cola",
     "descripcion": "Burger, sobre de papas y lata de Coca Cola",
@@ -528,6 +511,14 @@
     "destacado": false
   },
   {
+    "nombre": "Fanta de 220ml",
+    "descripcion": "Lata de fanta de 220ml",
+    "precio": 1700,
+    "categoria": "Sin alcohol",
+    "imagen": "https://res.cloudinary.com/dloroyhev/image/upload/v1796516426/gwc9o3plyqqtfalinjff.webp",
+    "destacado": false
+  },
+  {
     "nombre": "Fanta de manzana 2.5L",
     "descripcion": "Fanta de manzana 2.5L",
     "precio": 4000,
@@ -537,15 +528,6 @@
     "disponible": false
   },
   {
-    "nombre": "Fanta de vidrio 1L",
-    "descripcion": "Fanta de vidrio",
-    "precio": 4600,
-    "categoria": "Sin alcohol",
-    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771483420/tgwn7vv5cgirhpbq64sf.webp",
-    "destacado": false
-  },
-
-    {
     "nombre": "Fanta de vidrio 1,5L",
     "descripcion": "Fanta de vidrio",
     "precio": 5500,
@@ -553,15 +535,14 @@
     "imagen": "https://res.cloudinary.com/dloroyhev/image/upload/v1796516313/ru2b1cwru1am82xyxttl.webp",
     "destacado": false
   },
-    {
-    "nombre": "Fanta de 220ml",
-    "descripcion": "Lata de fanta de 220ml",
-    "precio": 1700,
+  {
+    "nombre": "Fanta de vidrio 1L",
+    "descripcion": "Fanta de vidrio",
+    "precio": 4600,
     "categoria": "Sin alcohol",
-    "imagen": "https://res.cloudinary.com/dloroyhev/image/upload/v1796516426/gwc9o3plyqqtfalinjff.webp",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771483420/tgwn7vv5cgirhpbq64sf.webp",
     "destacado": false
   },
-
   {
     "nombre": "Levite 1,5L",
     "descripcion": "Agua saborizada, consultar sabores disponibles.",
@@ -596,21 +577,12 @@
     "destacado": false,
     "disponible": false
   },
-    {
+  {
     "nombre": "Sprite 1,5L",
     "descripcion": "Sprite 1,5L",
     "precio": 5500,
     "categoria": "Sin alcohol",
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1789173897/xikpfkruqbjobimkb7fn.webp",
-    "destacado": false,
-    "disponible": true
-  },
-  {
-    "nombre": "Sprite de vidrio 1,5L",
-    "descripcion": "Sprite de vidrio de 1,5L",
-    "precio": 5500,
-    "categoria": "Sin alcohol",
-    "imagen": "https://res.cloudinary.com/dloroyhev/image/upload/v1796516800/n12baktm971toz36gkx3.webp",
     "destacado": false,
     "disponible": true
   },
@@ -621,6 +593,15 @@
     "categoria": "Sin alcohol",
     "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1771716433/ynubpzmzgydhuo5gsaee.webp",
     "destacado": false
+  },
+  {
+    "nombre": "Sprite de vidrio 1,5L",
+    "descripcion": "Sprite de vidrio de 1,5L",
+    "precio": 5500,
+    "categoria": "Sin alcohol",
+    "imagen": "https://res.cloudinary.com/dloroyhev/image/upload/v1796516800/n12baktm971toz36gkx3.webp",
+    "destacado": false,
+    "disponible": true
   },
   {
     "nombre": "Sprite de vidrio 1L",
