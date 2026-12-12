@@ -502,6 +502,23 @@
     "destacado": false,
     "disponible": false
   },
+
+      {
+    "nombre": "Sprite de vidrio 350ml",
+    "descripcion": "Sprite de vidrio de 350ml",
+    "precio": 2500,
+    "categoria": "Sin alcohol",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796521456/p45lzany2esk89auqvzm.webp",
+    "destacado": false
+  },
+  {
+    "nombre": "Fanta de vidrio de 350ml",
+    "descripcion": "Fanta de vidrio de 350ml",
+    "precio": 2500,
+    "categoria": "Sin alcohol",
+    "imagen": "https://res.cloudinary.com/dl2tftoum/image/upload/v1796520876/k20riyn1pkfsb3tgaazc.webp",
+    "destacado": false
+  },
   {
     "nombre": "Fanta 1,5L",
     "descripcion": "Fanta de 1,5L",
